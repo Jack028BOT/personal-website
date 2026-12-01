@@ -145,9 +145,6 @@
   overflow: hidden;
   margin-bottom: 46px;
 }
-.work-tldr--fabe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.work-tldr--fabe .work-tldr__cell:nth-child(odd) { border-left: 0; }
-.work-tldr--fabe .work-tldr__cell:nth-child(n+3) { border-top: 1px solid var(--border); }
 .work-tldr__cell {
   padding: 20px 22px 21px;
   border-left: 1px solid var(--border);
