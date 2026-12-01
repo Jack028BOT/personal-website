@@ -331,12 +331,9 @@
   line-height: 1;
   letter-spacing: -0.03em;
 }
-/* 两张工具卡的使用人数：统一占位宽度（38px 字号下最宽的 11.5W+ 实测约 126px），
-   短数字也占满宽度，让右侧说明文字起点对齐 */
+/* 两张工具卡的使用人数：字号统一 38px，禁止换行变形 */
 .work-list .project-year .metric-num--uniform {
-  display: inline-block;
-  flex: 0 0 126px;
-  width: 126px;
+  white-space: nowrap;
 }
 .work-list .metric-label { position: static; font-size: 12px; letter-spacing: 0.02em; }
 /* 文字列弹性撑满到右边缘（解除正文的行长上限，仅限作品列表） */
