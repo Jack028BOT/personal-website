@@ -607,7 +607,7 @@
      成句文字一律不滚：滚动途中句子会变成假话（「0 次曝光对 0 次，差着将近
      八倍」「0 藏，收藏是点赞的 0%。封面点击率比第一条还高」），要等 1.9s
      才滚到真值。文字是拿来读的，不是拿来扫的。 */
-  var BOXES = ".stat-num, .work-kpi b, .dash-kpi b, .project-year > span:first-child";
+  var BOXES = ".stat-num, .work-kpi b, .dash-kpi b, .project-year > span:first-child:not(.project-metric), .project-metric__num";
   var DUR = 1900;   /* 单个数字滚完所需毫秒（放慢，用户要求） */
   var STEP = 70;    /* 同一段里相邻数字的启动间隔 */
   var RE = /(\+?\d[\d,]*(?:\.\d+)?)/g;

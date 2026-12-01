@@ -314,16 +314,18 @@
   transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
-/* 指标：标题上方的一行（钴蓝数字 + 灰色口径）
+/* 指标：标题上方的两组数据（钴蓝数字 + 灰色口径）
    数字改用显示字体：等宽体在大字号下像终端输出，会和作品名抢注意力 */
 .work-list .project-year {
   display: flex;
-  align-items: baseline;
-  gap: 9px;
-  margin-bottom: 7px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  margin-bottom: 10px;
 }
 .work-list .project-year::before { content: none; }
-.work-list .project-year > span:first-child {
+/* 旧结构（单个数字 + 灰色说明）：其余作品卡沿用 */
+.work-list .project-year > span:first-child:not(.project-metric) {
   position: static;
   font-family: var(--font-display);
   font-weight: 700;
@@ -331,11 +333,30 @@
   line-height: 1;
   letter-spacing: -0.03em;
 }
-/* 两张工具卡的使用人数：字号统一 38px，禁止换行变形 */
-.work-list .project-year .metric-num--uniform {
+.work-list .metric-label { position: static; font-size: 12px; letter-spacing: 0.02em; }
+/* 新结构（人数 + 次数 两组并列） */
+.work-list .project-year > .project-metric {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  position: static;  /* 覆盖旧规则的绝对定位 */
+}
+/* 两个数字共用同一套字号、字重与颜色，显示大小完全一致 */
+.work-list .project-metric__num {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 38px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--accent);
   white-space: nowrap;
 }
-.work-list .metric-label { position: static; font-size: 12px; letter-spacing: 0.02em; }
+.work-list .project-metric__label {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--grey3);
+  white-space: nowrap;
+}
 /* 文字列弹性撑满到右边缘（解除正文的行长上限，仅限作品列表） */
 .work-list .project-body { flex: 1; min-width: 0; gap: 0; }
 .work-list .project-description {
