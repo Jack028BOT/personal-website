@@ -16,32 +16,6 @@
 <link rel="stylesheet" href="../assets/css/work.css?v=20261116-23">
 <link rel="stylesheet" href="../assets/css/work-v2.css?v=20261201-03">
 <style>
-/* 本页新增：一句话主张 + 决策优先级标记 */
-.work-claim{
-  margin:26px 0 0;
-  padding:2px 0 2px 16px;
-  border-left:3px solid var(--accent);
-  font-size:15px;
-  line-height:1.78;
-}
-.work-claim strong{font-weight:600;}
-.work-claim__label{
-  display:block;
-  margin-bottom:6px;
-  font-size:11px;
-  letter-spacing:.12em;
-  color:var(--grey3);
-}
-.dec-pri{
-  display:inline-block;
-  margin-right:8px;
-  padding:1px 7px;
-  border:1px solid currentColor;
-  border-radius:3px;
-  font-size:11px;
-  letter-spacing:.06em;
-  vertical-align:2px;
-}
 /* 03 用户成品：3×3 九宫格。
    容器是正方形（aspect-ratio:1/1），右侧列宽 = 左侧截图高度
    （--pair-cols 取 0.4754 = cute-ui.jpg 的宽高比），所以九宫格的
@@ -111,8 +85,6 @@
         <span class="work-kicker">作品集案例 · 内容运营</span>
         <h1 class="work-title">萌系贴贴生成器</h1>
         <p class="work-tagline">想发一张「自己做的」可爱图，却缺素材、缺工具、也不会用设计软件——这是评论区里那批人的共同状态。我做了一个不用下载、不用注册的小工具：三层素材叠一叠，3 分钟出一张能直接发的图。</p>
-
-        <p class="work-claim"><span class="work-claim__label">这个项目想说明的一件事</span>我能把一句模糊的抱怨（「想做同款但不会做」）收敛成一个只有三步的产品，再用数据说清哪一步真正起了作用、哪一步只是我的推测。</p>
 
         <div class="work-kpis work-kpis--two">
           <div class="work-kpi work-kpi--hero"><b>11.5W</b><span>使用人数 · 去重</span></div>
@@ -206,7 +178,6 @@
     <!-- ⑦ 03 界面与效果 -->
     <section class="work-section">
       <h2 class="work-section-title"><span class="idx">03</span>界面与效果</h2>
-      <p class="work-lede">这一版只做了一屏：上面是画布，下面是「背景 / 主体 / 表情」三排素材，叠加就是点一下，不用管图层；表情大小拖滑杆调。点「保存」能留一版草稿，下次接着改。</p>
       <div class="work-shots work-shots--pair" style="--pair-cols: minmax(0, 0.4754fr) minmax(0, 1fr)">
         <figure class="work-shot"><img src="../assets/img/shots/cute-ui.jpg" alt="浅色界面截图：上半部分是方形画布，画布内是一只粉色圆脸表情；下半部分横向排着背景、主体、表情三排素材缩略图，右侧有表情大小滑杆" loading="lazy"><figcaption>主界面：上面是画布，下面是「背景 / 主体 / 表情」三排素材，点一下即叠加，表情大小拖滑杆调。</figcaption></figure>
         <figure class="work-shot"><div class="ugc-grid">
@@ -226,7 +197,6 @@
     <!-- ⑧ 04 数据佐证（数据看板） -->
     <section class="work-section">
       <h2 class="work-section-title"><span class="idx">04</span>数据佐证</h2>
-      <p class="work-lede">作品集里放数据，不是为了显得好看，是为了让上面每个判断都能被验证。数据口径先交代：全部来自小红书创作中心导出的两份明细——流量表（曝光、观看、点击率、时长、涨粉）和互动表（点赞、评论、收藏、分享），统计的是这条笔记发布后前 15 天（2026-09-13 至 09-27）的逐日数据，全周期累计单独标注。两边字段不重叠，拼起来才是一条完整的笔记。</p>
       <p class="work-lede" style="margin-top:14px;"><strong>先说我发布前定的判定线。</strong>两个数：封面点击率过 10% 算「有人愿意点」，收藏/点赞比过 60% 算「有人打算以后用」。这两个数不是行业标准，是我照账号当时的平均水平拍的——所以它只代表「不失败」，不代表「成功」。事后跑出来的是 13.5% 和 74%。</p>
 
       <div class="dash">
@@ -396,7 +366,6 @@
     <!-- ⑨ 05 平台侧 -->
     <section class="work-section">
       <h2 class="work-section-title"><span class="idx">05</span>平台侧的背书</h2>
-      <p class="work-lede">这条工具进了小红书「图像类创作小工具」排行榜，名次 55；发布二十多天后，平台又在「小工具」活动里两次给了它流量激励。三张截图原样贴在这里。</p>
 
       <figure class="rank-card">
         <img src="../assets/img/shots/xhs-rank-55.png" alt="小红书「图像类创作小工具」排行榜截图：第 55 名，萌系贴贴 | DIY美食贴图，作者 pre灵感集，右侧显示「10 万人使用」" loading="lazy" decoding="async">
@@ -414,18 +383,11 @@
         </figure>
       </div>
 
-      <div class="work-body">
-        <p>排行榜这条比激励更硬。流量激励是平台挑一条内容推一把；榜单认定的是「这是个工具」——<strong>得先被收录进小工具库，才有资格进排名</strong>，而排名看的是使用行为，不是这条笔记的互动数据。</p>
-        <p>截图里那个「10 万人使用」是我没预料到的。这条笔记观看 25,919，工具侧的使用人数却是 11.5 万——<strong>就算每个看过笔记的人都用了一次，也凑不满这个数</strong>。也就是说大部分使用者不是从这条笔记点进来，而是从榜单、工具入口或者别人的收藏夹里直接打开的。</p>
-        <p>那两条通知解释的是同一段长尾的另一半。日粒度明细停在九月下旬，剩下 126,629 次曝光都发生在之后，<strong>第一条激励的时间正好落在那段空白里</strong>——所以长尾里有一部分是平台给的量，不只是搜索和收藏夹。</p>
-        <p>但我没把这些算成自己的成绩。名次、激励、使用量都是平台侧的结果，我能控制的只有工具本身：<strong>它得真能用、真能出图，才可能被收录、被留下</strong>。平台为什么给量，我验证不了，只能把发生的事记录下来。</p>
-      </div>
     </section>
 
     <!-- ⑩ 06 用户侧 -->
     <section class="work-section">
       <h2 class="work-section-title"><span class="idx">06</span>用过的人怎么说</h2>
-      <p class="work-lede">数据和榜单都是我和平台在说。评论区是唯一不是我俩产出的东西：7 位用户、<span class="nb">9 条留言</span>。七张截图原样放在下面，一条没删：一半在晒自己做的图，一半在告诉我哪里不对。</p>
 
       <p class="voice-stat"><span><b>7</b> 条留言</span><span><b>7</b> 条当天或次日回复</span><span><b>0</b> 条没回</span><span><b>3</b> 条需求进下一版</span></p>
 
@@ -454,38 +416,12 @@
       </div>
 
       <div class="work-body">
-        <p>9 条留言可以聚成三类。<strong>晒作品</strong>：菠萝包、纸杯蛋糕、巧克力蛋糕、烤翅——4 位用户主动贴出自己做的图。<strong>提需求</strong>：表情要加羽化白边、主体要能缩放、补轻松熊表情——3 条。<strong>问场景</strong>：焦糖布丁那张图问能不能拿去做头像——1 条。三类对应三种动作：晒图的逐条回复「收到」确认被看见；提需求的 3 条全部进下一版排期；问头像的当场拿到授权。</p>
-        <p>回的都是「收到」和「可以呀」，看着敷衍，但对方能确认一件事：<strong>有人看见了</strong>。求表情包的那位接了一句「蹲蹲」——她开始等我的更新。三条要改的留言里，有两条其实是同一件事：<strong>贴上去的元素和底图之间没有分离</strong>。边缘没羽化，阴影是硬的，主体比例也没被约束——浅色底上会「融」，满幅背景上会「挡」。第一位用户还自己给出了替代方案：<strong>「复制一层黑色充当阴影」</strong>。她试到没路了还在用。</p>
-        <p><strong>留言当天回、改动排期做</strong>——我没法当天改完，但每条都记下来了、都有回应。所以这些截图能证明的是工具真被用起来了；不能证明它已经没问题——最长的那两条留言都在挑毛病，那才是它现在的真实状态。</p>
         <p><strong>这 3 条需求后来怎么处理的。</strong>羽化白边和主体缩放在同一版一起处理——它们其实是同一个问题的两面：贴上去的元素和底图没有分离。补轻松熊表情那条我没有做：素材要维持统一的 2px 描边和同一套配色，单独补一个 IP 形象会破坏整套的一致性，我把它记进了「主题包」的待办——宁可不补，也不破坏已经成立的那套规则。</p>
         <p><strong>但我要说清一件事：改完我不一定能证明它变好了。</strong>当时没有事件级埋点，只能说改完之后评论区没有再出现「融在一起」的抱怨。这是一个弱信号，不是证据。</p>
       </div>
     </section>
 
-    <!-- ⑪ 07 边界 -->
-    <section class="work-section">
-      <h2 class="work-section-title"><span class="idx">07</span>这份案例的边界</h2>
-      <p class="work-lede">作品集里只讲成功的那部分，面试一问就露。所以这四条我自己先写出来。</p>
-      <div class="work-body">
-        <p><strong>单条看，不能证明可复制。</strong>这条是单点爆发，账号里其余笔记都没到这个量级——所以我隔了十二天又做了第二条，<a href="tincase.html">《铁盒贴》</a>那一页专门回答「这套做法能不能再来一次」。但两条也还只是两条：它证明的是「这套做法至少能成两次」，不是「每次都能成」。</p>
-        <p><strong>归因不完整。</strong>我没做封面 A/B，也没法把「工具属性」和「标题写法」拆开算。所以这份案例里我只写「形状」，不写「因果」——收藏/点赞 74% 是一个形状，能说明它长得像工具型内容，不能说明是这个原因让它爆的。</p>
-        <p><strong>数据本身有缺口。</strong>内容侧：完播率、两秒退出率导出全是 0，判为未采集；产品侧：后台只给日汇总的使用人数、使用次数和次日留存，没有事件级埋点。所以我说得清「多少人用、第二天回来多少」，说不清「他停在第几步、为什么放弃」。</p>
-        <p><strong>素材来源没逐个核实。</strong>早期有一张切片图带图库水印（dreamstime），已经下架；剩下这 65 个我还没一个个查清出处。所以这份案例只做作品展示，不对外提供素材包——要做成能对外的东西，这条得先补完。</p>
-      </div>
-    </section>
 
-    <!-- ⑫ 08 下一步 -->
-    <section class="work-section">
-      <h2 class="work-section-title"><span class="idx">08</span>还没做完的部分</h2>
-      <p class="work-lede">前面写的是已经发生的事。我把产品重新过了一遍，最该改的不是加素材，是第一张图——它影响 100% 的新用户，而回访墙只影响第二次打开的人，基数是两个量级。下面按优先级排。</p>
-      <div class="work-body">
-        <p><span class="dec-pri">P0</span><strong>一、打开是空画布。</strong>65 个素材平铺在底部，提示语是一句「选个食物开始创作吧」——只给了动作，没给目标。新用户在这一屏要同时决定「先放什么」和「放哪里」，两件事叠在一起就是空白恐惧。改法是首屏直接摆 3 张成品，点一下就能照着改；这比再加 50 个素材有用得多。</p>
-        <p><span class="dec-pri">P1</span><strong>二、选择过载。</strong>43 个主体排成一排，等于把一道选择题丢给刚进来的人。改法不是删素材，是分组：按早餐、下午茶、生日、考试周补给重排，再配 3 步引导（选背景 → 选 1 个主体 → 加 1 个表情）。素材从 65 加到 100，边际收益远低于把第一张图变快。</p>
-        <p><span class="dec-pri">P1</span><strong>三、回访多一道墙。</strong>本地草稿只留 6 份，云端作品要登录。改法是草稿默认存本地，云端改成「换手机也能接着做」的卖点，而不是打开工具的前置条件。</p>
-        <p><span class="dec-pri">P2</span><strong>还有一条是传播侧的。</strong>这张图的扩散不靠投流，靠图本身：每张导出的图都是一个广告位，而现在成品上没有任何「这是怎么做出来的」痕迹，作品和工具是断开的。计划是在导出图角加一行半透明小字（可关），看到的人顺着找过来，做完再发出去。这个环能不能转，只看两件事——图得看得出不是套模板，角标不能破坏画面。</p>
-        <p><strong>这些现在都还只是判断。</strong>上面每一条我都写成了待验证假设，带判定线，比如「5 个目标用户录屏里，3 个人在选素材阶段停留超过 60 秒」就算选择过载成立。下一步是找 5 个同学录屏，只看前 60 秒，不提示。</p>
-      </div>
-    </section>
 
     <!-- ⑬ 上下站 -->
     <nav class="work-pager">
