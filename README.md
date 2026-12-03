@@ -41,9 +41,9 @@ works/                     作品详情页 × 6
 ├─ data-review.html         数据复盘
 └─ workspace.html           我的大学工作台
 
-demo/                      可直接点开的真实作品 × 5
-├─ workspace.html   minecraft.html   agent-farm.html
-└─ crt-home.html   ai-manual.html
+demo/                      可直接点开的真实作品 × 4
+├─ workspace.html   minecraft.html
+└─ agent-farm.html   crt-home.html
 
 assets/
 ├─ css/
