@@ -572,6 +572,28 @@
   }
   /* 全部露出，张数角标没有意义 */
   .project-item--spread .media-count { display: none; }
+  /* 证书是 5:7 竖版，沿用 3:4 会裁掉底部证书编号 */
+  .project-item--certs .media-rail img { aspect-ratio: 5 / 7; }
+}
+
+/* 证书卡（移动端滑轨）：cover 会切掉证书边角与编号，改用 contain 完整显示 */
+@media (max-width: 900px) {
+  .project-item--certs .media-rail img {
+    object-fit: contain;
+    background: var(--chat-surface);
+  }
+}
+
+/* 横版证书（实习证明）：竖版 3:4 装不下横版内容，改用证书本身的比例 */
+.work-list .project-item--land .project-media {
+  flex: 0 0 340px;
+  aspect-ratio: 1100 / 812;
+}
+@media (max-width: 900px) {
+  .work-list .project-item--land .project-media {
+    flex: none;
+    width: 100%;
+  }
 }
 
 /* ============================================================
