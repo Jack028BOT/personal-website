@@ -32,7 +32,7 @@ python _static_check.py
 ## 二、目录结构
 
 ```
-index.html                 首页（单页简历版：简介 + Selected work + Client works）
+index.html                 首页（单页简历版：简介 + 小红书运营 + AI 内容与产品实战 + Client works）
 works/                     作品详情页 × 6
 ├─ cute-face-grid.html      萌系贴贴生成器
 ├─ tincase.html             铁盒贴（同系列第二个 · 真实数据看板）

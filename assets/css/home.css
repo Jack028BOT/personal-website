@@ -15,8 +15,8 @@
 }
 .profile-avatar {
   width: 116px;
-  height: 116px;
-  border-radius: 14px;
+  height: 162px;             /* 5:7 证件照比例，不再用正方形 */
+  border-radius: 8px;
   border: 4px solid var(--photo-frame);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 7px rgba(0, 0, 0, 0.06);
   background: linear-gradient(135deg, var(--accent), #8a5bff);
@@ -28,9 +28,15 @@
   font-size: 28px;
   letter-spacing: 0.02em;
   flex-shrink: 0;
-  /* 用真实头像时：把上面的占位渐变换成 background-image，路径写到
-     assets/img/ 下，例如 background-image: url("../img/avatar.jpg")；
-     同时删掉上面的占位渐变。 */
+  overflow: hidden;          /* 照片按方框裁切，圆角不露直角 */
+  /* 占位渐变留作图片加载失败时的兜底 */
+}
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
 }
 .profile-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .profile-info h1 {
@@ -149,6 +155,12 @@
   text-transform: uppercase;
   color: var(--grey3);
 }
+/* 中文标题：等宽字体 + 大字距对汉字不友好，单独收窄字距 */
+.post-list-title--cjk {
+  font-family: var(--font-primary, inherit);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
 /* 标签右侧一条渐隐细线：把 "Selected work" 从一句话变成一节的开头 */
 .post-list-title::after {
   content: "";
@@ -191,10 +203,10 @@
   92% { transform: rotate(4deg); }
 }
 @keyframes dogWag { from { transform: rotate(-12deg); } to { transform: rotate(16deg); } }
-/* hover 互动层：小狗可悬停 */
-.mascot-dog, .mascot-cat { pointer-events: auto; }
+/* hover 互动层：小狗 / 小猫 / 小羊都可悬停 */
+.mascot-dog, .mascot-cat, .mascot-sheep { pointer-events: auto; }
 /* hover 飘出的像素爱心（mask 出心形，floatUp 上浮消散） */
-.mascot-dog::after, .mascot-cat::after {
+.mascot-dog::after, .mascot-cat::after, .mascot-sheep::after {
   content: "";
   position: absolute;
   left: 20px;
@@ -206,10 +218,10 @@
   opacity: 0;
   pointer-events: none;
 }
-.mascot-dog:hover::after, .mascot-cat:hover::after { animation: floatUp 1.3s ease-out both; }
-.mascot-dog:hover .dog-head, .mascot-cat:hover .dog-head { animation: dogTilt 1.4s ease-in-out infinite; }
-.mascot-dog:hover .dog-tail, .mascot-cat:hover .dog-tail { animation-duration: 0.14s; }
-.mascot-dog:hover svg, .mascot-cat:hover svg { animation: mascotHop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.mascot-dog:hover::after, .mascot-cat:hover::after, .mascot-sheep:hover::after { animation: floatUp 1.3s ease-out both; }
+.mascot-dog:hover .dog-head, .mascot-cat:hover .dog-head, .mascot-sheep:hover .dog-head { animation: dogTilt 1.4s ease-in-out infinite; }
+.mascot-dog:hover .dog-tail, .mascot-cat:hover .dog-tail, .mascot-sheep:hover .dog-tail { animation-duration: 0.14s; }
+.mascot-dog:hover svg, .mascot-cat:hover svg, .mascot-sheep:hover svg { animation: mascotHop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1); }
 @keyframes floatUp {
   0%   { opacity: 0; transform: translateY(4px) scale(0.6); }
   20%  { opacity: 1; transform: translateY(0) scale(1); }
@@ -314,6 +326,67 @@
   transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
+/* 横向滑轨（替代堆叠卡组）：图片并排，左右滚动，露出下一张的边缘做提示 */
+.project-media--gallery {
+  overflow: visible;
+  border: none;
+  background: none;
+  box-shadow: none;
+  position: relative;
+}
+.media-rail {
+  position: absolute;
+  inset: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  cursor: grab;
+  overscroll-behavior-x: contain;
+}
+.media-rail::-webkit-scrollbar { display: none; }
+.media-rail.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+.media-rail img {
+  flex: 0 0 90%;          /* 留 10% 让下一张探边，暗示还能往右滑 */
+  width: 90%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--surface-border);
+  background: var(--chat-surface);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  scroll-snap-align: center;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+/* 滑轨内不做 hover 放大，否则会压到相邻图片上 */
+.project-media--gallery:hover img { transform: none; }
+.media-rail:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+/* 张数角标：告诉访客这里有 4 张、当前第几张 */
+.media-count {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 2;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(24, 20, 16, 0.55);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+  pointer-events: none;
+  backdrop-filter: blur(2px);
+}
+
 /* 指标：标题上方的两组数据（钴蓝数字 + 灰色口径）
    数字改用显示字体：等宽体在大字号下像终端输出，会和作品名抢注意力 */
 .work-list .project-year {

@@ -295,7 +295,7 @@ html[data-theme="dark"] .theme-toggle .icon-moon { opacity: 1; transform: none; 
   .page-shell { max-width: 560px; padding: 80px 16px 186px; }
   .homepage { gap: 64px; }
   .article p, .article li { font-size: 14px; max-width: none; }
-  .profile-avatar { width: 106px; height: 106px; font-size: 28px; }
+  .profile-avatar { width: 106px; height: 148px; font-size: 28px; }
   .profile-info h1 { font-size: 24px; }
   .profile-role { font-size: 15px; }
   .project-list { display: flex; flex-direction: column; row-gap: 16px; margin-top: 16px; }
@@ -306,7 +306,7 @@ html[data-theme="dark"] .theme-toggle .icon-moon { opacity: 1; transform: none; 
   .work-list .project-media { flex: none; width: 100%; aspect-ratio: 3 / 4; }
 }
 @media (max-width: 560px) {
-  .profile-avatar { width: 84px; height: 84px; font-size: 24px; }
+  .profile-avatar { width: 84px; height: 118px; font-size: 24px; }
   .folders { gap: 12px 12px; }
   .project-item { column-gap: 14px; }
   /* 小屏：左列指标回到文档流，按内容自然占宽，避免叠到标题 */

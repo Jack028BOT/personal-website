@@ -595,6 +595,90 @@
 
 
 /* =====================================================================
+   横向滑轨（多图展示）：图片并排、左右滚动，不重叠。
+   悬停滚轮 → 横向滚动；到头后放行页面滚动。支持方向键与鼠标拖拽。
+   ===================================================================== */
+(function () {
+  "use strict";
+  document.querySelectorAll("[data-rail]").forEach(function (rail) {
+    const slides = [...rail.querySelectorAll("img")];
+    if (slides.length < 2) return;
+
+    /* 每一屏到下一屏的距离（图宽 + 间距） */
+    function stepSize() {
+      if (slides.length > 1) {
+        return Math.abs(slides[1].offsetLeft - slides[0].offsetLeft);
+      }
+      return rail.clientWidth;
+    }
+    function maxScroll() { return rail.scrollWidth - rail.clientWidth; }
+
+    /* 右下角「2 / 4」角标跟着滚动位置更新 */
+    const counter = rail.parentElement ? rail.parentElement.querySelector(".media-count") : null;
+    function syncCount() {
+      if (!counter) return;
+      const s = stepSize() || 1;
+      const idx = Math.min(slides.length - 1, Math.max(0, Math.round(rail.scrollLeft / s)));
+      counter.textContent = (idx + 1) + " / " + slides.length;
+    }
+    rail.addEventListener("scroll", syncCount, { passive: true });
+    syncCount();
+
+    rail.addEventListener("wheel", function (e) {
+      if (maxScroll() <= 1) return;
+      const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!dx) return;
+      const atStart = rail.scrollLeft <= 1;
+      const atEnd = rail.scrollLeft >= maxScroll() - 1;
+      /* 方向闸门：到头了就交还页面滚动，避免把页面滚死 */
+      if ((dx > 0 && atEnd) || (dx < 0 && atStart)) return;
+      e.preventDefault();
+      rail.scrollLeft += dx;
+    }, { passive: false });
+
+    rail.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      rail.scrollBy({
+        left: (e.key === "ArrowRight" ? 1 : -1) * stepSize(),
+        behavior: "smooth"
+      });
+    });
+
+    /* 鼠标拖拽：按住左右拖，松手后吸附到整张（拖动超过 40px 就翻一张） */
+    let down = false, startX = 0, startLeft = 0, startIdx = 0;
+    function indexOfLeft(left) {
+      const s = stepSize() || 1;
+      return Math.max(0, Math.round(left / s));
+    }
+    rail.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      down = true;
+      startX = e.clientX;
+      startLeft = rail.scrollLeft;
+      startIdx = indexOfLeft(startLeft);
+      rail.classList.add("is-dragging");
+    });
+    window.addEventListener("pointermove", function (e) {
+      if (!down) return;
+      rail.scrollLeft = startLeft - (e.clientX - startX);
+    });
+    window.addEventListener("pointerup", function (e) {
+      if (!down) return;
+      down = false;
+      rail.classList.remove("is-dragging");
+      const dx = e.clientX - startX;
+      const s = stepSize() || 1;
+      let idx = startIdx;
+      if (Math.abs(dx) > 40) idx = startIdx + (dx < 0 ? 1 : -1);
+      rail.scrollTo({ left: Math.max(0, idx) * s, behavior: "smooth" });
+    });
+    rail.addEventListener("dragstart", function (e) { e.preventDefault(); });
+  });
+})();
+
+
+/* =====================================================================
    数字滚动（count-up）：页面里的数据从 0 滚到目标值。
    JS 先把数字文本拆成 <span class="cu">，进视口时用 rAF + easeOutCubic
    计数。拆分时按终值预留宽度（tabular-nums + min-width），滚动过程中
