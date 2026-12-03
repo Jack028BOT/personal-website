@@ -719,8 +719,13 @@
   .chat-panel { width: 100%; }
 }
 
-/* 蓝色气泡原本贴死内容列右边缘（gapRight = 0），右侧没有呼吸感；
-   桌面给出 32px 右内边距，气泡整体向左收，手机端不受影响 */
-@media (min-width: 561px) {
+/* 右侧留白：≥901px 让聊天区右端对齐上方「项目实践」横版证书图的左边缘。
+   该图（.project-item--land .project-media）固定 340px 宽并紧贴内容列右侧，
+   所以这里留 340px；卡片图宽度若改动，此值需同步。
+   561–900px 卡片改为上下堆叠、不再有右栏，回到普通 32px 留白；≤560px 撑满不设 */
+@media (min-width: 901px) {
+  .chat { padding-right: 340px; }
+}
+@media (min-width: 561px) and (max-width: 900px) {
   .chat { padding-right: 32px; }
 }
