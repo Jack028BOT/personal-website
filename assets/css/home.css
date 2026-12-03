@@ -718,3 +718,9 @@
   .chat .cb { max-width: var(--measure); }
   .chat-panel { width: 100%; }
 }
+
+/* 蓝色气泡原本贴死内容列右边缘（gapRight = 0），右侧没有呼吸感；
+   桌面给出 16px 右内边距，气泡整体向左收，手机端不受影响 */
+@media (min-width: 561px) {
+  .chat { padding-right: 16px; }
+}
