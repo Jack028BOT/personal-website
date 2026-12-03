@@ -539,3 +539,154 @@
   font-weight: 600;
   color: var(--grey1);
 }
+
+/* ============================================================
+   Pre 课素材库：桌面把图片一行铺开（无滚动），手机保留滑轨
+   ============================================================ */
+@media (min-width: 901px) {
+  /* 文字在上、四张图在下；比左右分栏更能看清 PPT 内页 */
+  .work-list .project-item.project-item--spread {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 18px;
+  }
+  .project-item--spread .project-media--gallery {
+    flex: none;
+    width: 100%;
+    aspect-ratio: auto;
+  }
+  .project-item--spread .media-rail {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    overflow: visible;
+    scroll-snap-type: none;
+    cursor: default;
+  }
+  .project-item--spread .media-rail img {
+    flex: none;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+  }
+  /* 全部露出，张数角标没有意义 */
+  .project-item--spread .media-count { display: none; }
+}
+
+/* ============================================================
+   聊一聊：聊天记录式联系区
+   （左侧灰气泡 = 我，右侧蓝气泡 = 访客，样式对齐小红书运营等区块标题）
+   ============================================================ */
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 16px;
+}
+.cb {
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 18px;
+  width: fit-content;
+  max-width: min(80%, 520px);
+  font-size: 14px;
+  line-height: 1.5;
+}
+/* 气泡文字比正文更深：聊天气泡体量小，灰阶太浅会显脏；
+   蓝色底改用柔和的靛蓝（#5566d0），白字对比度 5.0，比原来的电光蓝不刺眼 */
+.chat .cb--them {
+  align-self: flex-start;
+  background: var(--chat-bubble);
+  color: var(--grey1);
+  border-bottom-left-radius: 5px;
+}
+.chat .cb--you {
+  align-self: flex-end;
+  background: var(--chat-you-bg);
+  color: #fff;
+  border-bottom-right-radius: 5px;
+}
+.chat .cb--you *, .chat .cb--you a { color: #fff; }
+/* 深色主题里 `.article p` 带着主题色，权重比上面的选择器高，这里补齐 */
+.article .chat .cb--you { color: #fff; }
+.article .chat .cb--them { color: var(--grey1); }
+/* 换人说话时多留一点空隙，同一人的连续气泡贴在一起 */
+.cb--you + .cb--them,
+.cb--them + .cb--you { margin-top: 10px; }
+
+.chat-panel {
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: min(82%, 320px);
+  margin: 2px 0;
+}
+.cb--them + .chat-panel { margin-top: 8px; }
+.chat-panel + .cb--them { margin-top: 12px; }
+
+.chat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 12px;
+  background: var(--chat-surface);
+  box-shadow: inset 0 0 0 1px var(--surface-border);
+  color: var(--grey1);
+  font-family: inherit;
+  font-size: 13.5px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .15s ease, box-shadow .15s ease, transform .16s var(--ease-out);
+}
+.chat-btn:hover {
+  background: var(--chat-surface-hover);
+  box-shadow: inset 0 0 0 1px var(--surface-border-hover);
+}
+.chat-btn:active { transform: scale(.985); }
+.chat-btn svg { flex-shrink: 0; }
+.chat-btn.is-done { color: var(--accent); }
+
+/* 逐条淡入：进入视口后按顺序出现（.has-anim 由 JS 加上，脚本失效时内容仍然可见） */
+.chat.has-anim .cb,
+.chat.has-anim .chat-panel {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .42s var(--ease-out), transform .42s var(--ease-out);
+}
+.chat.has-anim.is-in .cb,
+.chat.has-anim.is-in .chat-panel {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat.has-anim .cb, .chat.has-anim .chat-panel { opacity: 1; transform: none; transition: none; }
+}
+
+/* 复制结果的轻提示 */
+.chat-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  z-index: 60;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: var(--grey1);
+  color: var(--body-bg);
+  font-size: 13px;
+  opacity: 0;
+  transform: translate(-50%, 10px);
+  pointer-events: none;
+  transition: opacity .2s ease, transform .22s var(--ease-out);
+}
+.chat-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 560px) {
+  .cb { max-width: 85%; }
+  .chat-panel { width: 100%; }
+}

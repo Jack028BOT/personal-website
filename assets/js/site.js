@@ -679,6 +679,91 @@
 
 
 /* =====================================================================
+   聊一聊：气泡逐条淡入 + 邮箱一键复制（支持 C 键）
+   ===================================================================== */
+(function () {
+  "use strict";
+  const chat = document.querySelector("[data-chat]");
+  if (!chat) return;
+
+  /* 逐条入场：每条错开 55ms，只在第一次进入视口时播放 */
+  const items = [...chat.children];
+  chat.classList.add("has-anim");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        items.forEach(function (el, i) {
+          el.style.transitionDelay = (i * 55) + "ms";
+        });
+        chat.classList.add("is-in");
+        io.disconnect();
+      });
+    }, { threshold: 0.15 });
+    io.observe(chat);
+  } else {
+    chat.classList.add("is-in");
+  }
+
+  const btn = document.getElementById("copy-email");
+  const emailEl = document.getElementById("chat-email");
+  if (!btn || !emailEl) return;
+  const label = btn.querySelector(".chat-btn__label");
+  const email = emailEl.textContent.trim();
+
+  const toast = document.createElement("div");
+  toast.className = "chat-toast";
+  toast.setAttribute("role", "status");
+  toast.textContent = "邮箱已复制";
+  document.body.appendChild(toast);
+
+  let timer = 0;
+  function done() {
+    btn.classList.add("is-done");
+    if (label) label.textContent = "已复制";
+    toast.classList.add("is-on");
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      toast.classList.remove("is-on");
+      btn.classList.remove("is-done");
+      if (label) label.textContent = "复制邮箱";
+    }, 1600);
+  }
+  function fallback() {
+    const ta = document.createElement("textarea");
+    ta.value = email;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); } catch (e) { /* 静默失败 */ }
+    document.body.removeChild(ta);
+  }
+  function copy() {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(email).then(done, fallback);
+    } else {
+      fallback();
+    }
+  }
+  btn.addEventListener("click", copy);
+
+  /* 键盘：区块在视口内时按 C 复制，输入框内不抢键 */
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "c" && e.key !== "C") return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || e.target.isContentEditable) return;
+    const r = chat.getBoundingClientRect();
+    const visible = r.top < window.innerHeight && r.bottom > 0;
+    if (!visible) return;
+    e.preventDefault();
+    copy();
+  });
+})();
+
+
+/* =====================================================================
    数字滚动（count-up）：页面里的数据从 0 滚到目标值。
    JS 先把数字文本拆成 <span class="cu">，进视口时用 rAF + easeOutCubic
    计数。拆分时按终值预留宽度（tabular-nums + min-width），滚动过程中

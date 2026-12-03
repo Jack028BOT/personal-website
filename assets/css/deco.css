@@ -314,3 +314,6 @@ html[data-theme="dark"] .theme-toggle .icon-moon { opacity: 1; transform: none; 
   .project-year > span:first-child { position: static; display: block; }
   .metric-label { position: static; display: block; margin-top: 2px; }
 }
+/* 聊天气泡：深色主题下 .article p 的灰色会盖掉白字，这里按更高权重补回来 */
+[data-theme="dark"] .homepage .article .chat .cb--you { color: #fff; }
+[data-theme="dark"] .homepage .article .chat .cb--them { color: var(--grey1); }

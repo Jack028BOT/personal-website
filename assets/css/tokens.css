@@ -95,6 +95,7 @@
   --chat-bubble: #f0f1f3;
   --chat-surface: #fafafa;
   --chat-surface-hover: #fff;
+  --chat-you-bg: #5566d0;      /* 聊天气泡蓝色底（柔和靛蓝，白字 5.0:1） */
   --surface-border: rgba(0, 0, 0, 0.08);
   --surface-border-hover: rgba(0, 0, 0, 0.18);
   --photo-frame: #fff;
@@ -153,6 +154,7 @@
   --chat-bubble: #2a2a32;
   --chat-surface: #23232c;
   --chat-surface-hover: #2e2e3a;
+  --chat-you-bg: #5867cf;
   --surface-border: rgba(255, 255, 255, 0.12);
   --surface-border-hover: rgba(255, 255, 255, 0.22);
   --photo-frame: #2b2b33;
