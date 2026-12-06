@@ -21,16 +21,25 @@ python _serve.py 8765
 NODE_PATH="C:/Users/86198/.workbuddy/binaries/node/workspace/node_modules" node _verify_load.js
 NODE_PATH="C:/Users/86198/.workbuddy/binaries/node/workspace/node_modules" node _verify_file.js
 
+# 按线上的协议（HTTP/2）测：窗口 1 改用 node _serve_h2.js 8791（证书的生成方法见脚本头），
+# 窗口 2 在前面加 VERIFY_BASE=https://127.0.0.1:8791 再跑 _verify_load.js
+
+# 上线之后检查线上站点（真实网络，不节流）
+NODE_PATH="C:/Users/86198/.workbuddy/binaries/node/workspace/node_modules" node _verify_live.js
+
 # 旧的端到端脚本：写于旧版首页，目前跑到第 5 节会中断（见下方说明）
 NODE_PATH="C:/Users/86198/.workbuddy/binaries/node/workspace/node_modules" node _e2e.js
 ```
 
 - `_e2e.js` —— 51 项端到端测试（首页结构、作品卡无装饰件、主题切换与记忆、云热区转发、轮播卡组、详情页加载、上下站闭环、移动端无横滚、数字滚动、console error = 0）
   > ⚠️ 它写于旧版首页（卡组 `data-deck`、「63 篇」口径），和现状对不上，跑到第 5 节会中断。更新之前以 `_static_check.py` + `_verify_load.js` 为准。
-- `_static_check.py` —— 静态校验（占位符残留、旧数据口径污染、链接与图片可达性、数据口径上下文、编码完整性；另加五节：`<img>` 宽高与真实图片一致、站内预取目标有效、共用资源 `?v=` 全站一致、`<head>` 内联脚本每页都有且一字不差（并与 base.css / site.js 里的数字防闪对得上）、加载属性约定——`<img>` 一律 `loading="eager"` 且写明 `fetchpriority`、site.js 带 `fetchpriority="high"`、site.js 的 preload 该有的页面有而首屏有图的页面没有、地址与脚本标签一字不差）
-- `_verify_load.js` —— 加载体验回归：每页 × 4 个视口零报错 / 无横滚 / 图片不滚动就全部加载；把图片请求扣住再放行，前后版面必须一样；深色首帧就位不闪白；滑轨、数字滚动、聊天气泡没被带坏；站内预取生效、点进去走缓存；site.js 晚于首次绘制到达时数字不闪终值（另测脚本加载失败的 3 秒兜底、系统的「减少动态效果」）。
+- `_static_check.py` —— 静态校验（占位符残留、旧数据口径污染、链接与图片可达性、数据口径上下文、编码完整性；另加五节：`<img>` 宽高与真实图片一致、站内预取目标有效、共用资源 `?v=` 全站一致、`<head>` 内联脚本每页都有且一字不差（并与 base.css / site.js 里的数字防闪对得上）、加载属性约定——`<img>` 首屏图 `loading="eager"` + `fetchpriority="high"`、其余 `loading="lazy"`、一律 `decoding="async"`；site.js 带 `fetchpriority="high"`；site.js 的 preload 该有的页面有而首屏有图的页面没有、地址与脚本标签一字不差；site.js 里有「首屏图到齐后放行其余的图」和「把 prefetch-next 延后成 prefetch」这两段）
+- `_verify_load.js` —— 加载体验回归：每页 × 4 个视口零报错 / 无横滚 / 图片不滚动就全部加载；把图片请求扣住再放行，前后版面必须一样；深色首帧就位不闪白；滑轨、数字滚动、聊天气泡没被带坏；站内预取在页面加载完之后才发、点进去走缓存；site.js 晚于首次绘制到达时数字不闪终值（另测脚本加载失败的 3 秒兜底、系统的「减少动态效果」）；分两步加载——首屏封面没到时首屏外的图不请求，到了之后不滚动也全部加载。
 - `_verify_file.js` —— 本地双击打开（`file://`）的冒烟测试：7 个页面 × 桌面 / 手机，无报错、图片全部加载、无横滚、主题能切换并记住。不需要起服务器。
-- `_serve.py` —— 本地测试服务器，带 `Cache-Control: max-age=600`（和 GitHub Pages 一致；Python 自带的不发缓存头，测不出第二次访问走缓存的效果）
+- `_verify_live.js` —— 线上冒烟 + 速度抽查：直接跑在真实站点上（不节流），7 个页面 × 桌面 / 手机：能打开、无报错、所有图不滚动就加载完，并打印首屏图可见 / 可交互 / 全部图到齐的时间。
+- `_serve.py` —— 本地测试服务器（HTTP/1.0），带 `Cache-Control: max-age=600`（和 GitHub Pages 一致；Python 自带的不发缓存头，测不出第二次访问走缓存的效果）
+- `_serve_h2.js` —— 本地 HTTP/2 测试服务器，线上的协议。`_serve.py` 只会 HTTP/1.0，浏览器会按「同域名 6 条连接」的旧规则跑，连接数上的取舍在 HTTP/2 下并不存在——涉及「谁先谁后」的改动要两个都测。
+- `_probe_h2prio.js` —— 探测线上服务器认不认浏览器申报的优先级。2026-12-06 实测：不认，一条连接里平分带宽（所以图片要分两步加载，见下文）。
 
 **重新生成详情页**：`python .workbuddy/tools/_gen_works.py`（其余 5 页内容集中在脚本顶部的 `PAGES` 字典里，改内容改那里）
 
@@ -67,7 +76,7 @@ assets/
 │  ├─ work-v2.css           详情页 v2：案例结构 / 数据看板 / 与首页对齐的排版
 │  └─ deco.css              像素装饰 + 响应式断点
 ├─ js/
-│  └─ site.js               像素画生成 / 云视差 / 戳云彩 / 像素鸟 / 主题切换 / 摇树 / 轮播卡组 / 横向滑轨 / 数字滚动 / 悬停预取封面图（共享）
+│  └─ site.js               像素画生成 / 云视差 / 戳云彩 / 像素鸟 / 主题切换 / 摇树 / 轮播卡组 / 横向滑轨 / 数字滚动 / 首屏图到齐后放行其余的图 / 站内跳转预取 / 悬停预取封面图（共享）
 ├─ fonts/                   6 个 latin 子集 woff2（252 KB）
 └─ img/shots/               素材截图与封面，59 个文件（5.5 MB，其中约 3 MB 已无任何页面引用）
 ```
@@ -149,18 +158,18 @@ assets/
 
 | 约定 | 原因 |
 |---|---|
-| 全站 `<img>` 一律 `loading="eager"`，不懒加载（大图另加 `decoding="async"`，解码不占主线程） | 线上（GitHub Pages）每个请求首字节约 0.75 秒，懒加载要滚近了才开始下载，读者到那儿只能对着空框等；每页图片合计约 1MB（首页最大，约 1006KB），提前全部加载更稳 |
+| 图片分两步加载：首屏的图（页面一打开就在视口里的那几张）`loading="eager"` + `fetchpriority="high"`，一开始就取；其余的图 `loading="lazy"`，site.js 等首屏的图到齐后按文档顺序分批（每批 4 张、间隔 350ms）改成立即加载（3 秒后或页面 load 之后兜底放行） | 线上是一条 HTTP/2 连接，所有请求平分带宽（实测服务器不按优先级让路）。首屏外的图一开始就发会拖慢首屏：弱网下详情页封面晚 230–450ms。等首屏到齐再发，首屏不受影响；分批则让读者视口附近的图先取、远处的排后面，弱网下不会二十多张一起分同一条带宽，滚到那段时也已经在缓存里。脚本没来时它们就是普通的懒加载，不会更糟。所有图另加 `decoding="async"`（解码不占主线程） |
 | 每个 `<img>` 写明 `width` / `height`（图片的真实像素） | 浏览器据此在下载前留好位置。不写的话图加载前高度是 0，加载完把下面的内容顶开——此前手机端一步滚到底，详情页会凭空长高两千多像素 |
-| 首屏的图加 `fetchpriority="high"`（首页：头像 + 萌系封面图，外加紧贴首屏下方的铁盒封面图；详情页：封面） | 排在 6 个字体（252KB）前面先到 |
-| 首屏以外的图一律 `fetchpriority="low"`；site.js 反过来加 `fetchpriority="high"` | 让浏览器在带宽、连接紧张时先保样式、脚本和首屏的图。图全是默认优先级时，弱网实测交互要晚 140–290ms 才生效；代价是首屏外的图晚一点到，反正要滚过去才看得到。HTTP/1.1 下浏览器对同一个域名只开 6 条连接，这条最明显；GitHub Pages 支持 HTTP/2，没有连接数限制，但走 HTTP/1.1 的链路（部分代理、旧网络环境）会碰到 |
+| 「首屏的图」= 首页的头像和萌系封面图；萌系贴贴、铁盒贴贴两个详情页的封面 | 这几张是读者第一眼看到的，也是 site.js 放行其余图片的信号。铁盒封面图在首页首屏下方约 250px，按「首屏以外」处理（它离视口很近，浏览器本来就会马上加载） |
+| site.js 带 `fetchpriority="high"` | HTTP/1.1 下浏览器对同一个域名只开 6 条连接，脚本排在页面末尾，容易被排到后面；弱网实测交互要晚 140–290ms 才生效。GitHub Pages 是 HTTP/2，没有连接数限制，但走 HTTP/1.1 的链路（部分代理、旧网络环境）会碰到 |
 | 首屏没有图的页面（草台、数据复盘、Pre 灵感集、工作台）在 `<head>` 里用 `<link rel="preload" as="script">` 提前取 site.js；首屏有图的页面（首页、萌系贴贴、铁盒贴贴）不加 | 低优先级只能决定「谁先被排到前面」，连接空着时图照样先占——脚本排在页面末尾，被发现时 6 条连接常常已经满了。提前取之后脚本稳定在 730–780ms 就位，不加则有约三分之一的次数要等到 1060ms 以上（弱网实测）。首屏有图的页面则相反：连接应该先给首屏的图，脚本排其后。preload 的地址必须与页面底下的脚本标签一字不差，否则会下载两遍 |
 | 首页入场动画只对简介段落做淡入，带图的区块只做位移 | 区块从 `opacity:0` 起步会把已经下载好的图一起扣住（线上实测头像下载完还要再等 250ms 才露出来） |
-| 按显示尺寸出图：封面 1242px → 900px（257KB → 118KB）；4 张大 PNG 截图 + 1 张通知截图转 WebP（合计 1438KB → 483KB） | 萌系贴封面只显示 286px 宽，原图是 4 倍多；它还是该页的最大内容元素 |
-| 各页 `<head>` 用 `<link rel="prefetch">` 预取站内目标页；首页另预取详情页专用的两张样式表 | 点链接时目标页的 HTML / CSS 已在缓存，省掉首字节那 0.75 秒。目标页的封面图在悬停作品卡时再取（链接上的 `data-prefetch` + site.js） |
+| 按显示尺寸出图并转 WebP：萌系贴封面 900px → 600px（118KB → 37KB），铁盒封面 828px → 600px（84KB → 29KB），九宫格成品 420px → 360px（9 张合计 240KB → 108KB）；两个内页的 JPG/PNG 截图全部转 WebP，页面图片总量约降一半（萌系 733KB → 370KB，铁盒 500KB → 308KB） | 封面只显示 288px（手机 196px），600px 已够 3 倍屏；九宫格手机每格约 117px，360px 同样够 3 倍屏。首页的封面卡仍用原 JPG（`cute-face-grid-cover.jpg`） |
+| 各页 `<head>` 用 `<link rel="prefetch-next">` 列出站内目标页（首页另列详情页专用的两张样式表）；site.js 等本页加载完、浏览器空闲后把它换成真正的 `prefetch`。目标页的封面图在悬停作品卡时再取（链接上的 `data-prefetch`） | 点链接时目标页的 HTML / CSS 已在缓存，省掉首字节那 0.75 秒。但不一开始就预取：一条 HTTP/2 连接平分带宽，预取和首屏抢道会拖慢首屏。读者通常要在页面上停留几秒才点走，来得及；脚本没来就不预取（本来就是锦上添花） |
 | 共用资源（tokens / base / deco / site.js）的 `?v=` 全站是同一个值 | 两边版本号不一致时浏览器会把同一份文件当成两个，换页要重新下载 |
 | 每页 `<head>` 内联一小段脚本：首次绘制前把 `data-theme` 就位，并给 `<html>` 标上 `cu-wait` 把要滚的数字先藏起来；site.js 拆完数字、归零的同一个任务里摘掉（脚本没来则 3 秒后兜底放出） | 主题原先在页面末尾的 site.js 里才应用，深色访客可能先闪一帧白底（HTTP/1.1 链路实测 150–280ms）；数字同理——脚本晚于首次绘制到达时，会先闪一下终值再跳回 0 往上滚 |
 
-**换图 / 加图之后**：`python .workbuddy/tools/_img_attrs.py --write`（同步所有 `<img>` 的宽高、`lazy` 改回 `eager`、给没写优先级的图补 `fetchpriority="low"`——首屏的图要手工改成 `high`）→ `python _static_check.py`。图太大先跑 `_img_reencode.py`（不带参数只看报告，加 `--write` 才落盘）。想量效果用 `_perf_img.js` + `_perf_compare.py`（见脚本头部注释）。
+**换图 / 加图之后**：`python .workbuddy/tools/_img_attrs.py --write`（同步所有 `<img>` 的宽高，并把加载属性统一成上面的约定：没标 `fetchpriority="high"` 的图一律按「首屏以外」处理，即 `loading="lazy"` + `decoding="async"`；首屏的图手工加上 `fetchpriority="high"`，工具会把它改成 `loading="eager"`）→ `python _static_check.py`。图太大先跑 `_img_reencode.py`（不带参数只看报告，加 `--write` 才落盘）；两个工具内页的 WebP 与手机尺寸由 `_img_webp.py` 生成，同样支持先报告、`--write` 落盘。想量效果用 `_perf_img.js` + `_perf_compare.py`（见脚本头部注释）；涉及「谁先谁后」的改动记得在 HTTP/2（`_serve_h2.js`）下也量一遍。
 
 **字体**：Bricolage Grotesque（标题）/ Hanken Grotesk（正文）/ JetBrains Mono（标签），均为 SIL Open Font License 1.1。自托管 latin 子集 woff2（252 KB），断网可用；CSS 里保留 Google Fonts 远程地址作为兜底源。
 

@@ -27,12 +27,13 @@
      晚约 300ms）；在这里先取，页面底下那行脚本标签复用这一次下载。首屏有图的页面
      （首页、萌系贴贴、铁盒贴贴）不要加：连接应该先给首屏的图。href 必须与页面底下那行
      脚本标签的地址一字不差，否则会下载两遍（_static_check.py 会校验）。 -->
-<link rel="preload" as="script" href="../assets/js/site.js?v=20261206-01" fetchpriority="high">
-<!-- 站内跳转预取：后台用最低优先级把本页链接到的站内页面先拉进缓存，点过去时不必再等
-     首字节那 0.75 秒（浏览器不支持时自动忽略） -->
-<link rel="prefetch" href="../index.html">
-<link rel="prefetch" href="data-review.html">
-<link rel="prefetch" href="cute-face-grid.html">
+<link rel="preload" as="script" href="../assets/js/site.js?v=20261206-02" fetchpriority="high">
+<!-- 站内跳转预取：把本页链接到的站内页面提前拉进缓存，点过去时不必再等首字节那 0.75 秒。
+     写成 prefetch-next（浏览器不认识，先不动）：一条 HTTP/2 连接平分带宽，一开始就预取会拖慢
+     首屏，由 site.js 等本页加载完、浏览器空闲后再真正发起 -->
+<link rel="prefetch-next" href="../index.html">
+<link rel="prefetch-next" href="data-review.html">
+<link rel="prefetch-next" href="cute-face-grid.html">
 </head>
 <body>
 <a class="skip-link" href="#content">跳到主要内容</a>
@@ -82,8 +83,8 @@
       <h2 class="work-section-title">界面与效果</h2>
       <!-- 截图提前加载并写明宽高：下载前就留好位置，不会把下面的内容顶开 -->
       <div class="work-shots">
-        <figure class="work-shot"><img src="../assets/img/shots/workspace.webp" alt="工作台总览：备份提醒、三件最重要的事、考研倒计时" loading="eager" width="1600" height="1000" fetchpriority="low"><figcaption>工作台总览：备份提醒、三件最重要的事、考研倒计时与底部导航。</figcaption></figure>
-        <figure class="work-shot"><img src="../assets/img/shots/minecraft.webp" alt="同系列的像素风个人站《我的世界作品集》，更早期的" loading="eager" width="1600" height="1000" fetchpriority="low"><figcaption>同系列的像素风个人站《我的世界作品集》，更早期的版本。</figcaption></figure>
+        <figure class="work-shot"><img src="../assets/img/shots/workspace.webp" alt="工作台总览：备份提醒、三件最重要的事、考研倒计时" loading="lazy" width="1600" height="1000" decoding="async"><figcaption>工作台总览：备份提醒、三件最重要的事、考研倒计时与底部导航。</figcaption></figure>
+        <figure class="work-shot"><img src="../assets/img/shots/minecraft.webp" alt="同系列的像素风个人站《我的世界作品集》，更早期的" loading="lazy" width="1600" height="1000" decoding="async"><figcaption>同系列的像素风个人站《我的世界作品集》，更早期的版本。</figcaption></figure>
       </div>
     </section>
 
@@ -158,6 +159,6 @@
   </main>
 </div>
 
-<script src="../assets/js/site.js?v=20261206-01" fetchpriority="high"></script>
+<script src="../assets/js/site.js?v=20261206-02" fetchpriority="high"></script>
 </body>
 </html>

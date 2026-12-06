@@ -27,12 +27,13 @@
      晚约 300ms）；在这里先取，页面底下那行脚本标签复用这一次下载。首屏有图的页面
      （首页、萌系贴贴、铁盒贴贴）不要加：连接应该先给首屏的图。href 必须与页面底下那行
      脚本标签的地址一字不差，否则会下载两遍（_static_check.py 会校验）。 -->
-<link rel="preload" as="script" href="../assets/js/site.js?v=20261206-01" fetchpriority="high">
-<!-- 站内跳转预取：后台用最低优先级把本页链接到的站内页面先拉进缓存，点过去时不必再等
-     首字节那 0.75 秒（浏览器不支持时自动忽略） -->
-<link rel="prefetch" href="../index.html">
-<link rel="prefetch" href="tincase.html">
-<link rel="prefetch" href="cute-face-grid.html">
+<link rel="preload" as="script" href="../assets/js/site.js?v=20261206-02" fetchpriority="high">
+<!-- 站内跳转预取：把本页链接到的站内页面提前拉进缓存，点过去时不必再等首字节那 0.75 秒。
+     写成 prefetch-next（浏览器不认识，先不动）：一条 HTTP/2 连接平分带宽，一开始就预取会拖慢
+     首屏，由 site.js 等本页加载完、浏览器空闲后再真正发起 -->
+<link rel="prefetch-next" href="../index.html">
+<link rel="prefetch-next" href="tincase.html">
+<link rel="prefetch-next" href="cute-face-grid.html">
 </head>
 <body>
 <a class="skip-link" href="#content">跳到主要内容</a>
@@ -134,6 +135,6 @@
   </main>
 </div>
 
-<script src="../assets/js/site.js?v=20261206-01" fetchpriority="high"></script>
+<script src="../assets/js/site.js?v=20261206-02" fetchpriority="high"></script>
 </body>
 </html>

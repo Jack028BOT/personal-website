@@ -26,7 +26,7 @@
 <style>
 /* 03 用户成品：3×3 九宫格。
    容器是正方形（aspect-ratio:1/1），右侧列宽 = 左侧截图高度
-   （--pair-cols 取 0.4754 = cute-ui.jpg 的宽高比），所以九宫格的
+   （--pair-cols 取 0.4754 = cute-ui.webp 的宽高比），所以九宫格的
    上下高度天然等于左侧主界面截图，无需写死像素。 */
 .ugc-grid{
   display:grid;
@@ -52,10 +52,11 @@
   .ugc-grid{gap:3px;}
 }
 </style>
-<!-- 站内跳转预取：后台用最低优先级把本页链接到的站内页面先拉进缓存，点过去时不必再等
-     首字节那 0.75 秒（浏览器不支持时自动忽略） -->
-<link rel="prefetch" href="../index.html">
-<link rel="prefetch" href="tincase.html">
+<!-- 站内跳转预取：把本页链接到的站内页面提前拉进缓存，点过去时不必再等首字节那 0.75 秒。
+     写成 prefetch-next（浏览器不认识，先不动）：一条 HTTP/2 连接平分带宽，一开始就预取会拖慢
+     首屏，由 site.js 等本页加载完、浏览器空闲后再真正发起 -->
+<link rel="prefetch-next" href="../index.html">
+<link rel="prefetch-next" href="tincase.html">
 </head>
 <body>
 <a class="skip-link" href="#content">跳到主要内容</a>
@@ -106,9 +107,10 @@
 
       <figure class="work-cover">
         <span class="work-cover__frame">
-          <!-- 封面是本页最大的一块内容，也是最大内容元素：fetchpriority="high" 让它排在字体和
-               下方截图之前先到。下方截图一律 loading="eager" + fetchpriority="low"，并写明宽高（见 _img_attrs.py）。 -->
-          <img src="../assets/img/shots/cute-cover.jpg" alt="这条笔记的封面：左侧是「小红书工具」「萌系贴贴」大字，右侧是工具界面实拍，旁边漂着两张成品贴纸" loading="eager" width="900" height="1200" fetchpriority="high" decoding="async">
+          <!-- 封面是本页最大的一块内容，也是最大内容元素：loading="eager" + fetchpriority="high"，
+               让它排在字体和下方截图之前先到。下方截图写 loading="lazy"：封面到齐之后由 site.js
+               分批改成立即加载（先近后远，全发会拖慢封面），并写明宽高（见 _img_attrs.py）。 -->
+          <img src="../assets/img/shots/cute-cover.webp" alt="这条笔记的封面：左侧是「小红书工具」「萌系贴贴」大字，右侧是工具界面实拍，旁边漂着两张成品贴纸" loading="eager" width="600" height="800" fetchpriority="high" decoding="async">
         </span>
       </figure>
     </div>
@@ -192,17 +194,17 @@
       <h2 class="work-section-title"><span class="idx">03</span>界面与效果</h2>
       <p class="work-lede">一屏完成制作：上方是画布，下方是「背景 / 主体 / 表情」三排素材，点选即叠加。保存后保留草稿，下次可继续修改。</p>
       <div class="work-shots work-shots--pair" style="--pair-cols: minmax(0, 0.4754fr) minmax(0, 1fr)">
-        <figure class="work-shot"><img src="../assets/img/shots/cute-ui.jpg" alt="浅色界面截图：上半部分是方形画布，画布内是一只粉色圆脸表情；下半部分横向排着背景、主体、表情三排素材缩略图，右侧有表情大小滑杆" loading="eager" width="639" height="1344" fetchpriority="low"><figcaption>主界面：上面是画布，下面是「背景 / 主体 / 表情」三排素材，点一下即叠加，表情大小拖滑杆调。</figcaption></figure>
+        <figure class="work-shot"><img src="../assets/img/shots/cute-ui.webp" alt="浅色界面截图：上半部分是方形画布，画布内是一只粉色圆脸表情；下半部分横向排着背景、主体、表情三排素材缩略图，右侧有表情大小滑杆" loading="lazy" width="639" height="1344" decoding="async"><figcaption>主界面：上面是画布，下面是「背景 / 主体 / 表情」三排素材，点一下即叠加，表情大小拖滑杆调。</figcaption></figure>
         <figure class="work-shot"><div class="ugc-grid">
-          <img src="../assets/img/shots/ugc/ugc-01.jpg" alt="用户成品：波点底上的蓝莓奶油蛋糕" loading="eager" width="420" height="420" fetchpriority="low">
-          <img src="../assets/img/shots/ugc/ugc-02.jpg" alt="用户成品：甜甜圈配上了圈圈眼表情" loading="eager" width="420" height="420" fetchpriority="low">
-          <img src="../assets/img/shots/ugc/ugc-03.jpg" alt="用户成品：奶油樱桃纸杯蛋糕" loading="eager" width="420" height="420" fetchpriority="low">
-          <img src="../assets/img/shots/ugc/ugc-04.jpg" alt="用户成品：撒糖针的蛋糕切片，周围贴了星星" loading="eager" width="420" height="420" fetchpriority="low">
-          <img src="../assets/img/shots/ugc/ugc-05.jpg" alt="用户成品：菠萝包贴着「圈圈眼」表情" loading="eager" width="420" height="420" fetchpriority="low">
-          <img src="../assets/img/shots/ugc/ugc-06.jpg" alt="用户成品：青苹果果冻顶着樱桃" loading="eager" width="420" height="420" fetchpriority="low">
-          <img src="../assets/img/shots/ugc/ugc-07.jpg" alt="用户成品：菠萝包周围散着粉色和黄色星星" loading="eager" width="420" height="420" fetchpriority="low">
-          <img src="../assets/img/shots/ugc/ugc-08.jpg" alt="用户成品：蓝莓芝士蛋糕切片" loading="eager" width="420" height="420" fetchpriority="low">
-          <img src="../assets/img/shots/ugc/ugc-09.jpg" alt="用户成品：抹茶点心贴着戴眼镜的表情" loading="eager" width="420" height="420" fetchpriority="low">
+          <img src="../assets/img/shots/ugc/ugc-01.webp" alt="用户成品：波点底上的蓝莓奶油蛋糕" loading="lazy" width="360" height="360" decoding="async">
+          <img src="../assets/img/shots/ugc/ugc-02.webp" alt="用户成品：甜甜圈配上了圈圈眼表情" loading="lazy" width="360" height="360" decoding="async">
+          <img src="../assets/img/shots/ugc/ugc-03.webp" alt="用户成品：奶油樱桃纸杯蛋糕" loading="lazy" width="360" height="360" decoding="async">
+          <img src="../assets/img/shots/ugc/ugc-04.webp" alt="用户成品：撒糖针的蛋糕切片，周围贴了星星" loading="lazy" width="360" height="360" decoding="async">
+          <img src="../assets/img/shots/ugc/ugc-05.webp" alt="用户成品：菠萝包贴着「圈圈眼」表情" loading="lazy" width="360" height="360" decoding="async">
+          <img src="../assets/img/shots/ugc/ugc-06.webp" alt="用户成品：青苹果果冻顶着樱桃" loading="lazy" width="360" height="360" decoding="async">
+          <img src="../assets/img/shots/ugc/ugc-07.webp" alt="用户成品：菠萝包周围散着粉色和黄色星星" loading="lazy" width="360" height="360" decoding="async">
+          <img src="../assets/img/shots/ugc/ugc-08.webp" alt="用户成品：蓝莓芝士蛋糕切片" loading="lazy" width="360" height="360" decoding="async">
+          <img src="../assets/img/shots/ugc/ugc-09.webp" alt="用户成品：抹茶点心贴着戴眼镜的表情" loading="lazy" width="360" height="360" decoding="async">
         </div><figcaption>用户自己做的：9 张全是她们出图后自己晒到小红书的。方形直出，不用再裁——发出来就是原图。</figcaption></figure>
       </div>
     </section>
@@ -235,17 +237,17 @@
       <p class="work-lede">进入小红书「图像类创作小工具」榜第 55 名；10 月 8 日、10 月 27 日两次获得官方流量激励。</p>
 
       <figure class="rank-card">
-        <img src="../assets/img/shots/xhs-rank-55.png" alt="小红书「图像类创作小工具」排行榜截图：第 55 名，萌系贴贴 | DIY美食贴图，作者 pre灵感集，右侧显示「10 万人使用」" loading="eager" width="1093" height="269" fetchpriority="low" decoding="async">
+        <img src="../assets/img/shots/xhs-rank-55.webp" alt="小红书「图像类创作小工具」排行榜截图：第 55 名，萌系贴贴 | DIY美食贴图，作者 pre灵感集，右侧显示「10 万人使用」" loading="lazy" width="1093" height="269" decoding="async">
         <figcaption><span class="rank-card__tag">排行榜</span>「图像类创作小工具」第 55 名 · 截图时点使用量 <span class="nb">10 万+</span></figcaption>
       </figure>
 
       <div class="boost-list">
         <figure class="boost-item">
-          <img src="../assets/img/shots/xhs-boost-1.webp" alt="小红书系统通知：「#小红书小工具」——你在活动中所发布的笔记《我做了一款…》已获得官方流量激励，发送者科技薯，10-08" loading="eager" width="1000" height="306" fetchpriority="low" decoding="async">
+          <img src="../assets/img/shots/xhs-boost-1.webp" alt="小红书系统通知：「#小红书小工具」——你在活动中所发布的笔记《我做了一款…》已获得官方流量激励，发送者科技薯，10-08" loading="lazy" width="1000" height="306" decoding="async">
           <figcaption><span class="boost-item__tag">第一次</span>「#小红书小工具」活动，10-08。</figcaption>
         </figure>
         <figure class="boost-item">
-          <img src="../assets/img/shots/xhs-boost-2.webp" alt="小红书系统通知：恭喜获得优质小工具激励——你在活动中所发布的笔记《小红书工具…》已获得官方流量激励，发送者科技薯，10-27" loading="eager" width="998" height="301" fetchpriority="low" decoding="async">
+          <img src="../assets/img/shots/xhs-boost-2.webp" alt="小红书系统通知：恭喜获得优质小工具激励——你在活动中所发布的笔记《小红书工具…》已获得官方流量激励，发送者科技薯，10-27" loading="lazy" width="998" height="301" decoding="async">
           <figcaption><span class="boost-item__tag">第二次</span>「优质小工具激励」，10-27。</figcaption>
         </figure>
       </div>
@@ -263,25 +265,25 @@
 
       <div class="voice-wall">
         <figure class="voice-shot">
-          <img src="../assets/img/shots/voice-c02.webp" alt="评论区截图：地球用户0531 说「好玩」并贴了两张自己做的图，紧接着补充建议——表情要加羽化白边，否则和主体物融在一起；作者当天回复「收到」" loading="eager" width="536" height="732" fetchpriority="low" decoding="async">
+          <img src="../assets/img/shots/voice-c02.webp" alt="评论区截图：地球用户0531 说「好玩」并贴了两张自己做的图，紧接着补充建议——表情要加羽化白边，否则和主体物融在一起；作者当天回复「收到」" loading="lazy" width="536" height="732" decoding="async">
         </figure>
         <figure class="voice-shot">
-          <img src="../assets/img/shots/voice-c01.webp" alt="评论区截图：鱼饼说自己画了一张示意图，要求可以缩放主体，因为双手捧着的背景太大、主体看不见；作者当天回复「收到」" loading="eager" width="543" height="422" fetchpriority="low" decoding="async">
+          <img src="../assets/img/shots/voice-c01.webp" alt="评论区截图：鱼饼说自己画了一张示意图，要求可以缩放主体，因为双手捧着的背景太大、主体看不见；作者当天回复「收到」" loading="lazy" width="543" height="422" decoding="async">
         </figure>
         <figure class="voice-shot">
-          <img src="../assets/img/shots/voice-c03.webp" alt="评论区截图：jasmine柚柚的日常 请求加上轻松熊的表情，作者当天回复「收到」，对方回「蹲蹲」等更新" loading="eager" width="542" height="420" fetchpriority="low" decoding="async">
+          <img src="../assets/img/shots/voice-c03.webp" alt="评论区截图：jasmine柚柚的日常 请求加上轻松熊的表情，作者当天回复「收到」，对方回「蹲蹲」等更新" loading="lazy" width="542" height="420" decoding="async">
         </figure>
         <figure class="voice-shot">
-          <img src="../assets/img/shots/voice-c04.webp" alt="评论区截图：懒得写名 贴了焦糖布丁问能不能做头像，作者次日回复「可以呀」，对方回「感谢」" loading="eager" width="542" height="600" fetchpriority="low" decoding="async">
+          <img src="../assets/img/shots/voice-c04.webp" alt="评论区截图：懒得写名 贴了焦糖布丁问能不能做头像，作者次日回复「可以呀」，对方回「感谢」" loading="lazy" width="542" height="600" decoding="async">
         </figure>
         <figure class="voice-shot">
-          <img src="../assets/img/shots/voice-c05.webp" alt="评论区截图：升樱姣 只说了「好萌」，配了菠萝包和纸杯蛋糕两张自己做的图；作者回复收到" loading="eager" width="542" height="417" fetchpriority="low" decoding="async">
+          <img src="../assets/img/shots/voice-c05.webp" alt="评论区截图：升樱姣 只说了「好萌」，配了菠萝包和纸杯蛋糕两张自己做的图；作者回复收到" loading="lazy" width="542" height="417" decoding="async">
         </figure>
         <figure class="voice-shot">
-          <img src="../assets/img/shots/voice-c06.webp" alt="评论区截图：TOKURRAO 配一张巧克力蛋糕的图说「萌呀」；作者回复收到" loading="eager" width="542" height="463" fetchpriority="low" decoding="async">
+          <img src="../assets/img/shots/voice-c06.webp" alt="评论区截图：TOKURRAO 配一张巧克力蛋糕的图说「萌呀」；作者回复收到" loading="lazy" width="542" height="463" decoding="async">
         </figure>
         <figure class="voice-shot">
-          <img src="../assets/img/shots/voice-c07.webp" alt="评论区截图：千羽鹤 贴了烤翅和方形贴纸两张图，评语是「世界上最完美的工具」；作者回复收到" loading="eager" width="542" height="405" fetchpriority="low" decoding="async">
+          <img src="../assets/img/shots/voice-c07.webp" alt="评论区截图：千羽鹤 贴了烤翅和方形贴纸两张图，评语是「世界上最完美的工具」；作者回复收到" loading="lazy" width="542" height="405" decoding="async">
         </figure>
       </div>
 
@@ -340,6 +342,6 @@
   <div class="tree tree-1" role="button" tabindex="0" aria-label="摇一摇大树"></div>
 <div class="tree tree-2" role="button" tabindex="0" aria-label="摇一摇小树"></div>
         <span class="butterfly"><span class="bf-inner"><span class="bf-layer bf-wl"><svg viewBox="0 0 17 14"><rect x="5" y="1" width="3" height="1" fill="#ef8f2e"/><rect x="3" y="2" width="5" height="1" fill="#ef8f2e"/><rect x="2" y="3" width="6" height="1" fill="#ef8f2e"/><rect x="1" y="4" width="7" height="1" fill="#ef8f2e"/><rect x="1" y="5" width="7" height="1" fill="#ef8f2e"/><rect x="2" y="6" width="6" height="1" fill="#ef8f2e"/><rect x="3" y="7" width="4" height="1" fill="#ef8f2e"/><rect x="3" y="8" width="5" height="1" fill="#ef8f2e"/><rect x="2" y="9" width="5" height="1" fill="#ef8f2e"/><rect x="3" y="10" width="4" height="1" fill="#ef8f2e"/><rect x="4" y="11" width="3" height="1" fill="#ef8f2e"/><rect x="1" y="4" width="1" height="1" fill="#d2701d"/><rect x="1" y="5" width="1" height="1" fill="#d2701d"/><rect x="2" y="3" width="1" height="1" fill="#d2701d"/><rect x="2" y="6" width="1" height="1" fill="#d2701d"/><rect x="2" y="9" width="1" height="1" fill="#d2701d"/><rect x="3" y="8" width="1" height="1" fill="#d2701d"/><rect x="3" y="10" width="1" height="1" fill="#d2701d"/><rect x="6" y="3" width="1" height="1" fill="#9c4f15"/><rect x="6" y="9" width="1" height="1" fill="#9c4f15"/><rect x="5" y="6" width="1" height="1" fill="#9c4f15"/><rect x="3" y="4" width="1" height="1" fill="#fff"/><rect x="3" y="9" width="1" height="1" fill="#fff"/></svg></span><span class="bf-layer bf-wr"><svg viewBox="0 0 17 14"><rect x="9" y="1" width="3" height="1" fill="#ef8f2e"/><rect x="9" y="2" width="5" height="1" fill="#ef8f2e"/><rect x="9" y="3" width="6" height="1" fill="#ef8f2e"/><rect x="9" y="4" width="7" height="1" fill="#ef8f2e"/><rect x="9" y="5" width="7" height="1" fill="#ef8f2e"/><rect x="9" y="6" width="6" height="1" fill="#ef8f2e"/><rect x="10" y="7" width="4" height="1" fill="#ef8f2e"/><rect x="9" y="8" width="5" height="1" fill="#ef8f2e"/><rect x="10" y="9" width="5" height="1" fill="#ef8f2e"/><rect x="10" y="10" width="4" height="1" fill="#ef8f2e"/><rect x="10" y="11" width="3" height="1" fill="#ef8f2e"/><rect x="15" y="4" width="1" height="1" fill="#d2701d"/><rect x="15" y="5" width="1" height="1" fill="#d2701d"/><rect x="14" y="3" width="1" height="1" fill="#d2701d"/><rect x="14" y="6" width="1" height="1" fill="#d2701d"/><rect x="14" y="9" width="1" height="1" fill="#d2701d"/><rect x="13" y="8" width="1" height="1" fill="#d2701d"/><rect x="13" y="10" width="1" height="1" fill="#d2701d"/><rect x="10" y="3" width="1" height="1" fill="#9c4f15"/><rect x="10" y="9" width="1" height="1" fill="#9c4f15"/><rect x="11" y="6" width="1" height="1" fill="#9c4f15"/><rect x="13" y="4" width="1" height="1" fill="#fff"/><rect x="13" y="9" width="1" height="1" fill="#fff"/></svg></span><span class="bf-layer bf-body"><svg viewBox="0 0 17 14"><rect x="8" y="2" width="1" height="10" fill="#2e2418"/><rect x="8" y="1" width="1" height="1" fill="#2e2418"/><rect x="7" y="0" width="1" height="1" fill="#2e2418"/><rect x="9" y="0" width="1" height="1" fill="#2e2418"/><rect x="6" y="0" width="1" height="1" fill="#9c4f15"/><rect x="10" y="0" width="1" height="1" fill="#9c4f15"/></svg></span></span></span>
-    </div><script src="../assets/js/site.js?v=20261206-01" fetchpriority="high"></script>
+    </div><script src="../assets/js/site.js?v=20261206-02" fetchpriority="high"></script>
 </body>
 </html>

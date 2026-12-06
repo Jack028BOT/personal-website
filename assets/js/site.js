@@ -929,10 +929,98 @@
 
 
 /* =====================================================================
+   首屏以外的图分两步加载。HTML 里它们写的是 loading="lazy"（脚本没来时就是浏览器
+   默认的懒加载，不会更糟），这里在首屏的图到齐之后按文档顺序分批改成立即加载：
+     · 到齐之前，它们不和首屏的图抢带宽。线上一条 HTTP/2 连接，所有请求平分带宽
+       （实测服务器不按优先级让路），一开始全发的话详情页封面要晚 200–450ms 才出现；
+     · 到齐之后每批放 4 张、间隔 350ms：先取读者视口附近的图，远处的排后面，
+       弱网下不会二十多张一起分同一条带宽，滚到那一段时也已经取回来了；
+     · 全部放行完之前滚下去，浏览器会按需先取进入视口的图，不会空着。
+   「首屏的图」= 标了 fetchpriority="high" 的那几张（见 README「图片加载」）。
+   它们迟迟不到（加载失败、网络很慢）时，页面 load 之后或 3 秒之后也会放行。
+   ===================================================================== */
+(function () {
+  "use strict";
+  if (navigator.connection && navigator.connection.saveData) return;
+  const rest = Array.prototype.slice.call(document.querySelectorAll('img[loading="lazy"]'));
+  if (!rest.length) return;
+
+  const BATCH = 4;
+  const STEP = 350;
+  let next = 0;
+  let started = false;
+
+  function releaseBatch() {
+    const end = Math.min(next + BATCH, rest.length);
+    for (let i = next; i < end; i++) {
+      const img = rest[i];
+      img.loading = "eager";
+    }
+    next = end;
+    if (next < rest.length) setTimeout(releaseBatch, STEP);
+  }
+  function release() {
+    if (started) return;
+    started = true;
+    releaseBatch();
+  }
+
+  let waiting = 0;
+  document.querySelectorAll('img[fetchpriority="high"]').forEach(function (img) {
+    if (img.complete) return;                      /* 已到齐，或已失败（失败的图 complete 也是 true） */
+    waiting++;
+    img.addEventListener("load", done, { once: true });
+    img.addEventListener("error", done, { once: true });
+  });
+  function done() {
+    if (--waiting <= 0) release();
+  }
+  if (!waiting) release();
+  setTimeout(release, 3000);
+  window.addEventListener("load", release, { once: true });
+})();
+
+
+/* =====================================================================
+   站内跳转预取。各页 <head> 里写的是 rel="prefetch-next"（浏览器不认识，先不动），
+   等本页加载完、浏览器空闲了再换成真正的 prefetch：
+     · 线上每个请求首字节约 0.75 秒，点一下链接就得先等一个来回——目标页的 HTML、
+       详情页专用的样式表提前备好，点过去时几乎现成；
+     · 但一条 HTTP/2 连接平分带宽，预取和首屏抢道会拖慢首屏，所以不在一开始就发。
+       读者通常要在页面上停留几秒才点走，来得及。
+   脚本没来就不预取（本来就是锦上添花）。省流量模式与 file:// 下不做。
+   ===================================================================== */
+(function () {
+  "use strict";
+  if (location.protocol === "file:") return;
+  const conn = navigator.connection;
+  if (conn && conn.saveData) return;
+
+  function fire() {
+    document.querySelectorAll('link[rel~="prefetch-next"]').forEach(function (old) {
+      const link = document.createElement("link");
+      link.rel = "prefetch";
+      if (old.hasAttribute("as")) link.as = old.getAttribute("as");
+      link.href = old.getAttribute("href");
+      document.head.appendChild(link);
+      old.remove();
+    });
+  }
+  /* 空闲时做；浏览器一直不空闲的话最多等 4 秒（没有 requestIdleCallback 的浏览器定时 2 秒） */
+  function whenIdle() {
+    if ("requestIdleCallback" in window) requestIdleCallback(fire, { timeout: 4000 });
+    else setTimeout(fire, 2000);
+  }
+  if (document.readyState === "complete") whenIdle();
+  else window.addEventListener("load", whenIdle, { once: true });
+})();
+
+
+/* =====================================================================
    悬停预取首屏大图：带 data-prefetch 的链接（首页的作品卡）在鼠标悬停或键盘
-   聚焦时，把目标页的首屏大图拉进缓存。目标页的 HTML 与样式表已由各页 <head>
-   里的 <link rel="prefetch"> 备好，差的只是这张图——提前取到，点下去时整页
-   就在。图大，所以只在有明确意图时才取，不点不下载。
+   聚焦时，把目标页的首屏大图拉进缓存。目标页的 HTML 与样式表由上面「站内跳转预取」
+   备好，差的只是这张图——提前取到，点下去时整页就在。
+   图大，所以只在有明确意图时才取，不点不下载。
    省流量模式与 file:// 下不做（本地双击打开没有网络可省）。
    ===================================================================== */
 (function () {

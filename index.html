@@ -28,13 +28,15 @@
 <link rel="stylesheet" href="assets/css/home.css?v=20261203-17">
 <link rel="stylesheet" href="assets/css/deco.css?v=20261206-01">
 
-<!-- 站内跳转预取：线上每个请求的首字节要 0.75 秒，点一下链接就得先等一个来回。下面几条用
-     最低优先级在后台把两个详情页的 HTML、以及详情页专用的两张样式表先拉进缓存，点进去时
-     就不必再等（浏览器不支持时自动忽略）。详情页首屏的封面图在鼠标悬停作品卡时再取，见 site.js。 -->
-<link rel="prefetch" href="works/cute-face-grid.html">
-<link rel="prefetch" href="works/tincase.html">
-<link rel="prefetch" as="style" href="assets/css/work.css?v=20261116-23">
-<link rel="prefetch" as="style" href="assets/css/work-v2.css?v=20261201-03">
+<!-- 站内跳转预取：线上每个请求的首字节要 0.75 秒，点一下链接就得先等一个来回。下面几条把两个
+     详情页的 HTML、以及详情页专用的两张样式表提前拉进缓存，点进去时就不必再等。
+     写成 prefetch-next（浏览器不认识，先不动）：一条 HTTP/2 连接是平分带宽的，一开始就预取会
+     拖慢首屏，所以由 site.js 等本页加载完、浏览器空闲后再真正发起。详情页首屏的封面图在鼠标
+     悬停作品卡时再取，同样见 site.js。 -->
+<link rel="prefetch-next" href="works/cute-face-grid.html">
+<link rel="prefetch-next" href="works/tincase.html">
+<link rel="prefetch-next" as="style" href="assets/css/work.css?v=20261116-23">
+<link rel="prefetch-next" as="style" href="assets/css/work-v2.css?v=20261201-03">
 </head>
 
 <body>
@@ -75,7 +77,7 @@
 
       <!-- 头像 + 名字 -->
       <header class="page-header">
-        <div class="profile-avatar" aria-hidden="true"><img src="assets/img/avatar.jpg" alt="" loading="eager" width="400" height="560" fetchpriority="high"></div>
+        <div class="profile-avatar" aria-hidden="true"><img src="assets/img/avatar.jpg" alt="" loading="eager" width="400" height="560" fetchpriority="high" decoding="async"></div>
         <div class="profile-info">
           <h1>冯建燊</h1>
           <p class="profile-role">小红书运营</p>
@@ -103,28 +105,26 @@
       </p>
 
       <!-- AI 内容与产品实战：两个自研工具
-           图片加载约定：全页的图一律 loading="eager"，不懒加载。线上每个请求要 0.5–1 秒，懒加载
-           得等滚近了才开始下载，读者到那儿只能对着空框等；本页统共 13 张图、合计约 1MB，提前
-           全部加载更稳。首屏的头像和萌系封面图 fetchpriority="high"，排在字体前面先到；铁盒封面图
-           紧贴首屏下方，也一并提前。其余 10 张要往下滚才看得到，统一 fetchpriority="low"，
-           带宽、连接紧张时让浏览器先保样式、脚本和首屏图。本页不提前取 site.js（只有首屏
-           没图的详情页才提前取）：HTTP/1.1 下同域名只开 6 条连接，首屏的图要紧，脚本排其后。
-           width / height 是图片的真实像素（下载前先留好位置）；换图后跑一下
-           .workbuddy/tools/_img_attrs.py 即可同步（新图默认补 low，首屏图手工改成 high），
-           _static_check.py 会校验。 -->
+           图片加载约定（分两步）：首屏的头像和萌系封面图 loading="eager" + fetchpriority="high"，
+           一开始就取、排在字体前面先到。其余 11 张写 loading="lazy"——先不和首屏的图抢带宽
+           （线上一条 HTTP/2 连接平分带宽，全发的话首屏会晚），等首屏的图到齐后由 site.js 一次性
+           改成立即加载，读者滚下去时图已经在那儿（见 site.js「首屏以外的图分两步加载」）。
+           本页共 13 张图、合计约 1MB。width / height 是图片的真实像素（下载前先留好位置）；
+           换图后跑一下 .workbuddy/tools/_img_attrs.py 即可同步（新图默认按「首屏以外」处理，
+           首屏图手工加 fetchpriority="high"），_static_check.py 会校验。 -->
       <section class="post-list has-mascot">
         <span class="section-mascot mascot-cat" aria-hidden="true"><svg viewBox="0 0 31 32"><g class="dog-tail"><rect x="24" y="20" width="4" height="3" fill="#9aa0ab"/><rect x="25" y="17" width="3" height="3" fill="#9aa0ab"/><rect x="26" y="14" width="3" height="4" fill="#9aa0ab"/><rect x="25" y="12" width="3" height="2" fill="#7d828e"/></g><rect x="9" y="17" width="14" height="9" fill="#9aa0ab"/><rect x="12" y="19" width="8" height="7" fill="#f2f2f4"/><rect x="9" y="24" width="4" height="7" fill="#9aa0ab"/><rect x="19" y="24" width="4" height="7" fill="#9aa0ab"/><rect x="9" y="29" width="4" height="2" fill="#f2f2f4"/><rect x="19" y="29" width="4" height="2" fill="#f2f2f4"/><g class="dog-head"><rect x="5" y="2" width="3" height="3" fill="#9aa0ab"/><rect x="6" y="4" width="2" height="2" fill="#e89aa4"/><rect x="23" y="2" width="3" height="3" fill="#9aa0ab"/><rect x="23" y="4" width="2" height="2" fill="#e89aa4"/><rect x="8" y="4" width="16" height="2" fill="#9aa0ab"/><rect x="7" y="6" width="18" height="10" fill="#9aa0ab"/><rect x="13" y="5" width="2" height="1" fill="#7d828e"/><rect x="17" y="5" width="2" height="1" fill="#7d828e"/><rect x="8" y="16" width="16" height="2" fill="#9aa0ab"/><rect x="6" y="12" width="3" height="4" fill="#f2f2f4"/><rect x="23" y="12" width="3" height="4" fill="#f2f2f4"/><rect x="11" y="12" width="10" height="6" fill="#f2f2f4"/><rect x="10" y="8" width="3" height="3" fill="#2a2018"/><rect x="19" y="8" width="3" height="3" fill="#2a2018"/><rect x="10" y="8" width="1" height="1" fill="#ffffff"/><rect x="19" y="8" width="1" height="1" fill="#ffffff"/><rect x="14" y="12" width="4" height="3" fill="#e89aa4"/><rect x="13" y="15" width="2" height="1" fill="#2a2018"/><rect x="17" y="15" width="2" height="1" fill="#2a2018"/></g></svg></span>
         <h2 class="post-list-title post-list-title--cjk">AI 内容与产品实战</h2>
         <ul class="project-list work-list">
           <li class="project-item">
-            <a class="project-media" href="works/cute-face-grid.html" data-prefetch="assets/img/shots/cute-cover.jpg"><img src="assets/img/shots/cute-face-grid-cover.jpg" alt="萌系贴贴生成器 小红书封面：萌系贴贴" loading="eager" width="600" height="800" fetchpriority="high" decoding="async"></a>
+            <a class="project-media" href="works/cute-face-grid.html" data-prefetch="assets/img/shots/cute-cover.webp"><img src="assets/img/shots/cute-face-grid-cover.jpg" alt="萌系贴贴生成器 小红书封面：萌系贴贴" loading="eager" width="600" height="800" fetchpriority="high" decoding="async"></a>
             <div class="project-body">
               <div class="project-year">
                 <span class="project-metric"><span class="project-metric__num">11.5W</span><span class="project-metric__label">使用人数</span></span>
                 <span class="project-metric"><span class="project-metric__num">23.2W</span><span class="project-metric__label">使用次数</span></span>
               </div>
               <h3 class="project-title">
-                <a class="project-title-link" href="works/cute-face-grid.html" data-prefetch="assets/img/shots/cute-cover.jpg">
+                <a class="project-title-link" href="works/cute-face-grid.html" data-prefetch="assets/img/shots/cute-cover.webp">
                   <span class="project-title-text">萌系贴贴生成器</span>
                   <svg class="project-title-arrow" width="10" height="10"><use href="#i-arrow"/></svg>
                 </a>
@@ -133,7 +133,7 @@
             </div>
           </li>
           <li class="project-item">
-            <a class="project-media" href="works/tincase.html"><img src="assets/img/shots/tincase-cover.jpg" alt="铁盒贴 小红书封面：电子铁盒贴贴，两只铁皮盒和一台小相机" loading="eager" width="828" height="1104" fetchpriority="high" decoding="async"></a>
+            <a class="project-media" href="works/tincase.html"><img src="assets/img/shots/tincase-cover.jpg" alt="铁盒贴 小红书封面：电子铁盒贴贴，两只铁皮盒和一台小相机" loading="lazy" width="828" height="1104" decoding="async"></a>
             <div class="project-body">
               <div class="project-year">
                 <span class="project-metric"><span class="project-metric__num">7.4W</span><span class="project-metric__label">使用人数</span></span>
@@ -158,7 +158,7 @@
         <h2 class="post-list-title post-list-title--cjk">小红书运营</h2>
         <ul class="project-list work-list">
           <li class="project-item">
-            <a class="project-media" href="https://xhslink.cn/o/8sBwI0HFjC2" target="_blank" rel="noopener noreferrer"><img src="assets/img/shots/pre-card.jpg" alt="pre灵感集 小红书账号卡片" loading="eager" width="600" height="819" fetchpriority="low" decoding="async"></a>
+            <a class="project-media" href="https://xhslink.cn/o/8sBwI0HFjC2" target="_blank" rel="noopener noreferrer"><img src="assets/img/shots/pre-card.jpg" alt="pre灵感集 小红书账号卡片" loading="lazy" width="600" height="819" decoding="async"></a>
             <div class="project-body">
               <div class="project-year"><span>1.5W+</span><span class="metric-label">累计赞藏</span></div>
               <h3 class="project-title">
@@ -175,10 +175,10 @@
           <li class="project-item project-item--spread">
             <div class="project-media project-media--gallery">
               <div class="media-rail" data-rail tabindex="0" role="group" aria-label="Pre 课素材库 图片组，左右滚动查看">
-                <img src="assets/img/shots/pre-ppt.jpg" alt="Pre 课素材库 PPT 内页" loading="eager" width="600" height="800" fetchpriority="low" decoding="async">
-                <img src="assets/img/shots/pre-cat-film.webp" alt="影视类主题素材" loading="eager" width="642" height="856" fetchpriority="low" decoding="async">
-                <img src="assets/img/shots/pre-cat-culture.webp" alt="文化类主题素材" loading="eager" width="642" height="856" fetchpriority="low" decoding="async">
-                <img src="assets/img/shots/pre-cat-country.webp" alt="国家人文类主题素材" loading="eager" width="642" height="856" fetchpriority="low" decoding="async">
+                <img src="assets/img/shots/pre-ppt.jpg" alt="Pre 课素材库 PPT 内页" loading="lazy" width="600" height="800" decoding="async">
+                <img src="assets/img/shots/pre-cat-film.webp" alt="影视类主题素材" loading="lazy" width="642" height="856" decoding="async">
+                <img src="assets/img/shots/pre-cat-culture.webp" alt="文化类主题素材" loading="lazy" width="642" height="856" decoding="async">
+                <img src="assets/img/shots/pre-cat-country.webp" alt="国家人文类主题素材" loading="lazy" width="642" height="856" decoding="async">
               </div>
               <span class="media-count" aria-hidden="true">1 / 4</span>
             </div>
@@ -200,10 +200,10 @@
           <li class="project-item project-item--spread project-item--certs">
             <div class="project-media project-media--gallery">
               <div class="media-rail" data-rail tabindex="0" role="group" aria-label="课程结课证书，左右滚动查看">
-                <img src="assets/img/shots/cert-tencent-pm-basics.jpg" alt="腾讯未来产品经理创造营结课证书，必修课方法论入门，2026 年 2 月" loading="eager" width="720" height="1018" fetchpriority="low" decoding="async">
-                <img src="assets/img/shots/cert-tencent-pm-advanced.jpg" alt="腾讯未来产品经理创造营结课证书，必修课进阶实战，2026 年 2 月" loading="eager" width="720" height="1018" fetchpriority="low" decoding="async">
-                <img src="assets/img/shots/cert-tencent-game-ops.jpg" alt="腾讯游戏「开局一课」结课证书，游戏运营方向，2026 年 1 月" loading="eager" width="720" height="1018" fetchpriority="low" decoding="async">
-                <img src="assets/img/shots/cert-xhs-qingcao.jpg" alt="小红书青草计划项目实践证明，2025 年 5 月至 7 月" loading="eager" width="720" height="1019" fetchpriority="low" decoding="async">
+                <img src="assets/img/shots/cert-tencent-pm-basics.jpg" alt="腾讯未来产品经理创造营结课证书，必修课方法论入门，2026 年 2 月" loading="lazy" width="720" height="1018" decoding="async">
+                <img src="assets/img/shots/cert-tencent-pm-advanced.jpg" alt="腾讯未来产品经理创造营结课证书，必修课进阶实战，2026 年 2 月" loading="lazy" width="720" height="1018" decoding="async">
+                <img src="assets/img/shots/cert-tencent-game-ops.jpg" alt="腾讯游戏「开局一课」结课证书，游戏运营方向，2026 年 1 月" loading="lazy" width="720" height="1018" decoding="async">
+                <img src="assets/img/shots/cert-xhs-qingcao.jpg" alt="小红书青草计划项目实践证明，2025 年 5 月至 7 月" loading="lazy" width="720" height="1019" decoding="async">
               </div>
               <span class="media-count" aria-hidden="true">1 / 4</span>
             </div>
@@ -215,7 +215,7 @@
           </li>
           <li class="project-item project-item--land">
             <span class="project-media">
-              <img src="assets/img/shots/cert-ai-internship.jpg" alt="AI 线上实习实践证书：冯建燊于 2026 年 9 月至 10 月完成北辰青年 AI 线上实习项目，4 次 AI 课程与 4 个工作任务全部完成" loading="eager" width="1100" height="812" fetchpriority="low" decoding="async">
+              <img src="assets/img/shots/cert-ai-internship.jpg" alt="AI 线上实习实践证书：冯建燊于 2026 年 9 月至 10 月完成北辰青年 AI 线上实习项目，4 次 AI 课程与 4 个工作任务全部完成" loading="lazy" width="1100" height="812" decoding="async">
             </span>
             <div class="project-body">
               <div class="project-year"><span>1 段</span><span class="metric-label">AI 线上实习</span></div>
@@ -273,6 +273,6 @@
         <span class="butterfly"><span class="bf-inner"><span class="bf-layer bf-wl"><svg viewBox="0 0 17 14"><rect x="5" y="1" width="3" height="1" fill="#ef8f2e"/><rect x="3" y="2" width="5" height="1" fill="#ef8f2e"/><rect x="2" y="3" width="6" height="1" fill="#ef8f2e"/><rect x="1" y="4" width="7" height="1" fill="#ef8f2e"/><rect x="1" y="5" width="7" height="1" fill="#ef8f2e"/><rect x="2" y="6" width="6" height="1" fill="#ef8f2e"/><rect x="3" y="7" width="4" height="1" fill="#ef8f2e"/><rect x="3" y="8" width="5" height="1" fill="#ef8f2e"/><rect x="2" y="9" width="5" height="1" fill="#ef8f2e"/><rect x="3" y="10" width="4" height="1" fill="#ef8f2e"/><rect x="4" y="11" width="3" height="1" fill="#ef8f2e"/><rect x="1" y="4" width="1" height="1" fill="#d2701d"/><rect x="1" y="5" width="1" height="1" fill="#d2701d"/><rect x="2" y="3" width="1" height="1" fill="#d2701d"/><rect x="2" y="6" width="1" height="1" fill="#d2701d"/><rect x="2" y="9" width="1" height="1" fill="#d2701d"/><rect x="3" y="8" width="1" height="1" fill="#d2701d"/><rect x="3" y="10" width="1" height="1" fill="#d2701d"/><rect x="6" y="3" width="1" height="1" fill="#9c4f15"/><rect x="6" y="9" width="1" height="1" fill="#9c4f15"/><rect x="5" y="6" width="1" height="1" fill="#9c4f15"/><rect x="3" y="4" width="1" height="1" fill="#fff"/><rect x="3" y="9" width="1" height="1" fill="#fff"/></svg></span><span class="bf-layer bf-wr"><svg viewBox="0 0 17 14"><rect x="9" y="1" width="3" height="1" fill="#ef8f2e"/><rect x="9" y="2" width="5" height="1" fill="#ef8f2e"/><rect x="9" y="3" width="6" height="1" fill="#ef8f2e"/><rect x="9" y="4" width="7" height="1" fill="#ef8f2e"/><rect x="9" y="5" width="7" height="1" fill="#ef8f2e"/><rect x="9" y="6" width="6" height="1" fill="#ef8f2e"/><rect x="10" y="7" width="4" height="1" fill="#ef8f2e"/><rect x="9" y="8" width="5" height="1" fill="#ef8f2e"/><rect x="10" y="9" width="5" height="1" fill="#ef8f2e"/><rect x="10" y="10" width="4" height="1" fill="#ef8f2e"/><rect x="10" y="11" width="3" height="1" fill="#ef8f2e"/><rect x="15" y="4" width="1" height="1" fill="#d2701d"/><rect x="15" y="5" width="1" height="1" fill="#d2701d"/><rect x="14" y="3" width="1" height="1" fill="#d2701d"/><rect x="14" y="6" width="1" height="1" fill="#d2701d"/><rect x="14" y="9" width="1" height="1" fill="#d2701d"/><rect x="13" y="8" width="1" height="1" fill="#d2701d"/><rect x="13" y="10" width="1" height="1" fill="#d2701d"/><rect x="10" y="3" width="1" height="1" fill="#9c4f15"/><rect x="10" y="9" width="1" height="1" fill="#9c4f15"/><rect x="11" y="6" width="1" height="1" fill="#9c4f15"/><rect x="13" y="4" width="1" height="1" fill="#fff"/><rect x="13" y="9" width="1" height="1" fill="#fff"/></svg></span><span class="bf-layer bf-body"><svg viewBox="0 0 17 14"><rect x="8" y="2" width="1" height="10" fill="#2e2418"/><rect x="8" y="1" width="1" height="1" fill="#2e2418"/><rect x="7" y="0" width="1" height="1" fill="#2e2418"/><rect x="9" y="0" width="1" height="1" fill="#2e2418"/><rect x="6" y="0" width="1" height="1" fill="#9c4f15"/><rect x="10" y="0" width="1" height="1" fill="#9c4f15"/></svg></span></span></span>
 </div>
 
-<script src="assets/js/site.js?v=20261206-01" fetchpriority="high"></script>
+<script src="assets/js/site.js?v=20261206-02" fetchpriority="high"></script>
 </body>
 </html>

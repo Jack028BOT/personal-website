@@ -27,14 +27,15 @@
      晚约 300ms）；在这里先取，页面底下那行脚本标签复用这一次下载。首屏有图的页面
      （首页、萌系贴贴、铁盒贴贴）不要加：连接应该先给首屏的图。href 必须与页面底下那行
      脚本标签的地址一字不差，否则会下载两遍（_static_check.py 会校验）。 -->
-<link rel="preload" as="script" href="../assets/js/site.js?v=20261206-01" fetchpriority="high">
-<!-- 站内跳转预取：后台用最低优先级把本页链接到的站内页面先拉进缓存，点过去时不必再等
-     首字节那 0.75 秒（浏览器不支持时自动忽略） -->
-<link rel="prefetch" href="../index.html">
-<link rel="prefetch" href="caotai.html">
-<link rel="prefetch" href="workspace.html">
-<link rel="prefetch" href="tincase.html">
-<link rel="prefetch" href="cute-face-grid.html">
+<link rel="preload" as="script" href="../assets/js/site.js?v=20261206-02" fetchpriority="high">
+<!-- 站内跳转预取：把本页链接到的站内页面提前拉进缓存，点过去时不必再等首字节那 0.75 秒。
+     写成 prefetch-next（浏览器不认识，先不动）：一条 HTTP/2 连接平分带宽，一开始就预取会拖慢
+     首屏，由 site.js 等本页加载完、浏览器空闲后再真正发起 -->
+<link rel="prefetch-next" href="../index.html">
+<link rel="prefetch-next" href="caotai.html">
+<link rel="prefetch-next" href="workspace.html">
+<link rel="prefetch-next" href="tincase.html">
+<link rel="prefetch-next" href="cute-face-grid.html">
 </head>
 <body>
 <a class="skip-link" href="#content">跳到主要内容</a>
@@ -84,8 +85,8 @@
       <h2 class="work-section-title">界面与效果</h2>
       <!-- 截图提前加载并写明宽高：下载前就留好位置，不会把下面的内容顶开 -->
       <div class="work-shots">
-        <figure class="work-shot"><img src="../assets/img/shots/data-review.webp" alt="全周期运营分析：大盘数据、KPI 判定表与月度节" loading="eager" width="1600" height="1200" fetchpriority="low"><figcaption>全周期运营分析：大盘数据、KPI 判定表与月度节奏。</figcaption></figure>
-        <figure class="work-shot"><img src="../assets/img/shots/data-review-sep.webp" alt="9 月逐篇明细：12 列数据对比与内容线拆解。" loading="eager" width="1600" height="1200" fetchpriority="low"><figcaption>9 月逐篇明细：12 列数据对比与内容线拆解。</figcaption></figure>
+        <figure class="work-shot"><img src="../assets/img/shots/data-review.webp" alt="全周期运营分析：大盘数据、KPI 判定表与月度节" loading="lazy" width="1600" height="1200" decoding="async"><figcaption>全周期运营分析：大盘数据、KPI 判定表与月度节奏。</figcaption></figure>
+        <figure class="work-shot"><img src="../assets/img/shots/data-review-sep.webp" alt="9 月逐篇明细：12 列数据对比与内容线拆解。" loading="lazy" width="1600" height="1200" decoding="async"><figcaption>9 月逐篇明细：12 列数据对比与内容线拆解。</figcaption></figure>
       </div>
     </section>
 
@@ -168,6 +169,6 @@
   </main>
 </div>
 
-<script src="../assets/js/site.js?v=20261206-01" fetchpriority="high"></script>
+<script src="../assets/js/site.js?v=20261206-02" fetchpriority="high"></script>
 </body>
 </html>
