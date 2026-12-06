@@ -597,6 +597,7 @@
 /* =====================================================================
    横向滑轨（多图展示）：图片并排、左右滚动，不重叠。
    悬停滚轮 → 横向滚动；到头后放行页面滚动。支持方向键与鼠标拖拽。
+   （只在 ≤900px 生效：更宽的视口里滑轨铺成四列网格，不需要滚动）
    ===================================================================== */
 (function () {
   "use strict";
@@ -624,16 +625,50 @@
     rail.addEventListener("scroll", syncCount, { passive: true });
     syncCount();
 
+    /* 滚轮 / 触控板：滑轨是强制吸附（scroll-snap-type: x mandatory），每来一个事件只挪
+       一点的话，挪完立刻被吸回原位，滚轮等于推不动（实测单击一格、连滚三格、触控板细流
+       都停在原地，页面滚动还被拦着）。分两种手法处理：
+         · 鼠标滚轮一格（单个事件 ≥ 50px）→ 直接翻到相邻的一张；
+         · 触控板细流 → 滚动期间临时关掉吸附（复用拖拽的 .is-dragging）按比例跟手，
+           停手 160ms 后再平滑吸回整张。
+       触屏滑动走浏览器的原生吸附，不经过这里。 */
+    let snapT = 0, pagedAt = 0;
+    /* 第 i 张居中时的 scrollLeft（snap 点），首尾夹在可滚动范围内 */
+    function snapLeft(i) {
+      const s = stepSize() || 1;
+      return Math.min(maxScroll(), Math.max(0, i * s + (slides[0].offsetWidth - rail.clientWidth) / 2));
+    }
+    function snapBack() {
+      rail.classList.remove("is-dragging");
+      const s = stepSize() || 1;
+      rail.scrollTo({ left: snapLeft(Math.round(rail.scrollLeft / s)), behavior: "smooth" });
+    }
     rail.addEventListener("wheel", function (e) {
       if (maxScroll() <= 1) return;
-      const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      /* 有的浏览器按「行」上报滚轮量，统一换算成像素 */
+      const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? rail.clientWidth : 1;
+      const dx = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * unit;
       if (!dx) return;
       const atStart = rail.scrollLeft <= 1;
       const atEnd = rail.scrollLeft >= maxScroll() - 1;
       /* 方向闸门：到头了就交还页面滚动，避免把页面滚死 */
       if ((dx > 0 && atEnd) || (dx < 0 && atStart)) return;
       e.preventDefault();
+      const s = stepSize() || 1;
+      if (Math.abs(dx) >= 50) {
+        /* 220ms 内的连击只算一格，猛拨也不会一下飞到底 */
+        const now = Date.now();
+        if (now - pagedAt < 220) return;
+        pagedAt = now;
+        clearTimeout(snapT);
+        rail.classList.remove("is-dragging");
+        rail.scrollTo({ left: snapLeft(Math.round(rail.scrollLeft / s) + (dx > 0 ? 1 : -1)), behavior: "smooth" });
+        return;
+      }
+      rail.classList.add("is-dragging");
       rail.scrollLeft += dx;
+      clearTimeout(snapT);
+      snapT = setTimeout(snapBack, 160);
     }, { passive: false });
 
     rail.addEventListener("keydown", function (e) {
@@ -768,6 +803,9 @@
    JS 先把数字文本拆成 <span class="cu">，进视口时用 rAF + easeOutCubic
    计数。拆分时按终值预留宽度（tabular-nums + min-width），滚动过程中
    段落不会被顶来顶去。reduced-motion 直接给终值。
+   归零发生在这段脚本执行的时刻，所以脚本晚于首次绘制到达时，访客会先
+   看到终值再看它跳回 0——各页 <head> 的内联脚本因此先给 <html> 标上
+   cu-wait 把数字藏起来（base.css），这里拆分完立刻摘掉。
    ===================================================================== */
 (function () {
   "use strict";
@@ -858,6 +896,8 @@
 
   var spans = [];
   document.querySelectorAll(".cu").forEach(function (s) { spans.push(s); });
+  /* 摘掉 cu-wait、放数字出来。和下面的归零在同一个任务里，中间不会绘制，露不出终值 */
+  document.documentElement.classList.remove("cu-wait");
   if (!spans.length) return;
 
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -885,4 +925,38 @@
   boxes.forEach(function (box) {
     if (box.querySelector(".cu")) io.observe(box);
   });
+})();
+
+
+/* =====================================================================
+   悬停预取首屏大图：带 data-prefetch 的链接（首页的作品卡）在鼠标悬停或键盘
+   聚焦时，把目标页的首屏大图拉进缓存。目标页的 HTML 与样式表已由各页 <head>
+   里的 <link rel="prefetch"> 备好，差的只是这张图——提前取到，点下去时整页
+   就在。图大，所以只在有明确意图时才取，不点不下载。
+   省流量模式与 file:// 下不做（本地双击打开没有网络可省）。
+   ===================================================================== */
+(function () {
+  "use strict";
+  if (location.protocol === "file:") return;
+  const conn = navigator.connection;
+  if (conn && conn.saveData) return;
+
+  const warmed = {};
+  function warm(href) {
+    if (!href || warmed[href]) return;
+    warmed[href] = 1;
+    const link = document.createElement("link");
+    link.rel = "prefetch";
+    link.as = "image";
+    link.href = href;
+    document.head.appendChild(link);
+  }
+  function onIntent(e) {
+    const a = e.target instanceof Element ? e.target.closest("a[data-prefetch]") : null;
+    if (!a) return;
+    a.getAttribute("data-prefetch").split(/\s+/).forEach(warm);
+  }
+  /* pointerenter 不冒泡，挂在 document 上要用捕获；触屏点下去时它也会先触发 */
+  document.addEventListener("pointerenter", onIntent, true);
+  document.addEventListener("focusin", onIntent);
 })();

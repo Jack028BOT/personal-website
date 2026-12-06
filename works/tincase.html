@@ -7,14 +7,26 @@
 <meta name="description" content="作品集案例：萌系贴之后第 12 天上线的第二个工具，用新题材与容器交互验证方法复用。截至 2026.12.03，74,087 人使用，累计使用 213,206 次。">
 <meta name="author" content="冯建燊">
 
+<!-- 首帧之前就位（不能等 site.js——它在页面末尾，可能晚于首次绘制）：
+     ① 主题：否则选了深色的访客每次打开都会先闪一帧白底（HTTP/1.1 链路实测闪 150–280ms）。
+     ② 给 <html> 标上 cu-wait，把要滚动的数字先藏起来（见 base.css）：脚本晚到时，
+        数字会先闪一下终值、再跳回 0 往上滚。site.js 就位后自己摘掉；3 秒兜底，脚本没来也会显示。 -->
+<script>
+(function(){try{var r=document.documentElement,t=localStorage.getItem("portfolio-theme");if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";if(t)r.setAttribute("data-theme",t);r.classList.add("cu-wait");setTimeout(function(){r.classList.remove("cu-wait")},3000)}catch(e){}})();
+</script>
+
 <!-- 像素太阳 favicon -->
 <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon.png">
-<link rel="stylesheet" href="../assets/css/tokens.css?v=20261115-18">
-<link rel="stylesheet" href="../assets/css/base.css?v=20261115-18">
-<link rel="stylesheet" href="../assets/css/deco.css?v=20261115-18">
+<link rel="stylesheet" href="../assets/css/tokens.css?v=20261206-01">
+<link rel="stylesheet" href="../assets/css/base.css?v=20261206-01">
+<link rel="stylesheet" href="../assets/css/deco.css?v=20261206-01">
 <link rel="stylesheet" href="../assets/css/work.css?v=20261116-23">
 <link rel="stylesheet" href="../assets/css/work-v2.css?v=20261201-03">
+<!-- 站内跳转预取：后台用最低优先级把本页链接到的站内页面先拉进缓存，点过去时不必再等
+     首字节那 0.75 秒（浏览器不支持时自动忽略） -->
+<link rel="prefetch" href="../index.html">
+<link rel="prefetch" href="cute-face-grid.html">
 </head>
 <body>
 <a class="skip-link" href="#content">跳到主要内容</a>
@@ -65,7 +77,9 @@
 
       <figure class="work-cover">
         <span class="work-cover__frame">
-          <img src="../assets/img/shots/tincase-cover.jpg" alt="这条笔记的封面：左侧是「小红书工具」「电子铁盒贴贴」大字，右侧摆着两只打开的铁皮盒、一台小相机和一颗蓝星星，下面还有「Let yourself bloom」星星和「I love you!」对话气泡" loading="eager" decoding="async">
+          <!-- 封面是本页最大的一块内容，也是最大内容元素：fetchpriority="high" 让它排在字体和
+               下方截图之前先到。下方截图一律 loading="eager" + fetchpriority="low"，并写明宽高（见 _img_attrs.py）。 -->
+          <img src="../assets/img/shots/tincase-cover.jpg" alt="这条笔记的封面：左侧是「小红书工具」「电子铁盒贴贴」大字，右侧摆着两只打开的铁皮盒、一台小相机和一颗蓝星星，下面还有「Let yourself bloom」星星和「I love you!」对话气泡" loading="eager" width="828" height="1104" fetchpriority="high" decoding="async">
         </span>
       </figure>
     </div>
@@ -140,8 +154,8 @@
       <h2 class="work-section-title"><span class="idx">03</span>界面与效果</h2>
       <p class="work-lede">这一版把操作压在一屏里：素材拖进盒子、拖着缩放，动作按钮就在旁边；没有图层列表，也不用记快捷键。存档能把一版草稿留住，下次接着摆。</p>
       <div class="work-shots work-shots--pair" style="--pair-cols: minmax(0, 0.634fr) minmax(0, 1fr)">
-        <figure class="work-shot"><img src="../assets/img/shots/tincase-ui.jpg" alt="工具主界面：上方是粉色画布和大小滑杆，中间一排「铁盒形状 / 清空 / 存档 / 撤销 / 重做 / 缩放」，下面是背景、照片、字母三排素材" loading="lazy"><figcaption>主界面：上面是画布和大小滑杆，中间一排是动作（铁盒形状、清空、存档、撤销、重做、缩放），下面是背景 / 照片 / 字母三排素材。</figcaption></figure>
-        <figure class="work-shot"><img src="../assets/img/shots/tincase-export.jpg" alt="导出成品：青绿星星底上放着一个打开的铁盒，盒盖里有眼镜、磁带、耳机和便签，盒身里有字母贴和一台相机" loading="lazy"><figcaption>导出成品：盒盖放「收藏」，盒身放「自己」。青绿星星底是背景素材，铁盒之外的东西全是用户拖进去的。</figcaption></figure>
+        <figure class="work-shot"><img src="../assets/img/shots/tincase-ui.jpg" alt="工具主界面：上方是粉色画布和大小滑杆，中间一排「铁盒形状 / 清空 / 存档 / 撤销 / 重做 / 缩放」，下面是背景、照片、字母三排素材" loading="eager" width="760" height="1601" fetchpriority="low"><figcaption>主界面：上面是画布和大小滑杆，中间一排是动作（铁盒形状、清空、存档、撤销、重做、缩放），下面是背景 / 照片 / 字母三排素材。</figcaption></figure>
+        <figure class="work-shot"><img src="../assets/img/shots/tincase-export.jpg" alt="导出成品：青绿星星底上放着一个打开的铁盒，盒盖里有眼镜、磁带、耳机和便签，盒身里有字母贴和一台相机" loading="eager" width="810" height="1080" fetchpriority="low"><figcaption>导出成品：盒盖放「收藏」，盒身放「自己」。青绿星星底是背景素材，铁盒之外的东西全是用户拖进去的。</figcaption></figure>
       </div>
     </section>
 
@@ -173,7 +187,7 @@
       <p class="work-lede">进入小红书「图像类创作小工具」榜第 67 名；这条没有获得官方流量激励。榜单截图记录的是当时「6.1 万人使用」。</p>
 
       <figure class="rank-card">
-        <img src="../assets/img/shots/tincase-rank-67.png" alt="小红书「图像类创作小工具」排行榜截图：第 67 名，铁皮盒贴贴 | 把喜欢的都收进盒子里，作者 pre灵感集，右侧显示「6.1 万人使用」" loading="lazy" decoding="async">
+        <img src="../assets/img/shots/tincase-rank-67.png" alt="小红书「图像类创作小工具」排行榜截图：第 67 名，铁皮盒贴贴 | 把喜欢的都收进盒子里，作者 pre灵感集，右侧显示「6.1 万人使用」" loading="eager" width="1093" height="269" fetchpriority="low" decoding="async">
         <figcaption><span class="rank-card__tag">排行榜</span>「图像类创作小工具」第 67 名 · <span class="nb">截图时点 6.1 万人使用</span></figcaption>
       </figure>
 
@@ -192,19 +206,19 @@
 
       <div class="voice-wall">
         <figure class="voice-shot">
-          <img src="../assets/img/shots/tin-c01.webp" alt="评论区截图：🍒 说好玩，但爱心形状的贴纸框没法编辑，老是弄成雷霆大脸，配两张自己贴的盒子；作者当天回复「收到，会尽快调整的，欢迎继续使用哦」，她回「好www，感谢」" loading="lazy" decoding="async">
+          <img src="../assets/img/shots/tin-c01.webp" alt="评论区截图：🍒 说好玩，但爱心形状的贴纸框没法编辑，老是弄成雷霆大脸，配两张自己贴的盒子；作者当天回复「收到，会尽快调整的，欢迎继续使用哦」，她回「好www，感谢」" loading="eager" width="547" height="577" fetchpriority="low" decoding="async">
         </figure>
         <figure class="voice-shot">
-          <img src="../assets/img/shots/tin-c05.webp" alt="评论区截图：冰猫巷枳 写「返图」配一张盒子照片；yanceyou 写「好萌！」配一张粉色盒子照片，3 个赞" loading="lazy" decoding="async">
+          <img src="../assets/img/shots/tin-c05.webp" alt="评论区截图：冰猫巷枳 写「返图」配一张盒子照片；yanceyou 写「好萌！」配一张粉色盒子照片，3 个赞" loading="eager" width="540" height="707" fetchpriority="low" decoding="async">
         </figure>
         <figure class="voice-shot">
-          <img src="../assets/img/shots/tin-c02.webp" alt="评论区截图：素一朵小fa 说好玩，问字体能不能换，配一张自己贴的盒子；作者当天回复「收到，会尽快更新的」" loading="lazy" decoding="async">
+          <img src="../assets/img/shots/tin-c02.webp" alt="评论区截图：素一朵小fa 说好玩，问字体能不能换，配一张自己贴的盒子；作者当天回复「收到，会尽快更新的」" loading="eager" width="532" height="482" fetchpriority="low" decoding="async">
         </figure>
         <figure class="voice-shot">
-          <img src="../assets/img/shots/tin-c03.webp" alt="评论区截图：村雨 建议小贴纸那块可以自己添加，好按个人爱好加喜欢的素材，并说这个小工具还是很好玩的；作者当天回复收到" loading="lazy" decoding="async">
+          <img src="../assets/img/shots/tin-c03.webp" alt="评论区截图：村雨 建议小贴纸那块可以自己添加，好按个人爱好加喜欢的素材，并说这个小工具还是很好玩的；作者当天回复收到" loading="eager" width="541" height="515" fetchpriority="low" decoding="async">
         </figure>
         <figure class="voice-shot">
-          <img src="../assets/img/shots/tin-c04.webp" alt="评论区截图：叫我婧潮朔！ 只写了「我的」两个字，配四张自己贴好的铁盒照片" loading="lazy" decoding="async">
+          <img src="../assets/img/shots/tin-c04.webp" alt="评论区截图：叫我婧潮朔！ 只写了「我的」两个字，配四张自己贴好的铁盒照片" loading="eager" width="533" height="275" fetchpriority="low" decoding="async">
         </figure>
       </div>
 
@@ -259,6 +273,6 @@
   <div class="tree tree-1" role="button" tabindex="0" aria-label="摇一摇大树"></div>
 <div class="tree tree-2" role="button" tabindex="0" aria-label="摇一摇小树"></div>
         <span class="butterfly"><span class="bf-inner"><span class="bf-layer bf-wl"><svg viewBox="0 0 17 14"><rect x="5" y="1" width="3" height="1" fill="#ef8f2e"/><rect x="3" y="2" width="5" height="1" fill="#ef8f2e"/><rect x="2" y="3" width="6" height="1" fill="#ef8f2e"/><rect x="1" y="4" width="7" height="1" fill="#ef8f2e"/><rect x="1" y="5" width="7" height="1" fill="#ef8f2e"/><rect x="2" y="6" width="6" height="1" fill="#ef8f2e"/><rect x="3" y="7" width="4" height="1" fill="#ef8f2e"/><rect x="3" y="8" width="5" height="1" fill="#ef8f2e"/><rect x="2" y="9" width="5" height="1" fill="#ef8f2e"/><rect x="3" y="10" width="4" height="1" fill="#ef8f2e"/><rect x="4" y="11" width="3" height="1" fill="#ef8f2e"/><rect x="1" y="4" width="1" height="1" fill="#d2701d"/><rect x="1" y="5" width="1" height="1" fill="#d2701d"/><rect x="2" y="3" width="1" height="1" fill="#d2701d"/><rect x="2" y="6" width="1" height="1" fill="#d2701d"/><rect x="2" y="9" width="1" height="1" fill="#d2701d"/><rect x="3" y="8" width="1" height="1" fill="#d2701d"/><rect x="3" y="10" width="1" height="1" fill="#d2701d"/><rect x="6" y="3" width="1" height="1" fill="#9c4f15"/><rect x="6" y="9" width="1" height="1" fill="#9c4f15"/><rect x="5" y="6" width="1" height="1" fill="#9c4f15"/><rect x="3" y="4" width="1" height="1" fill="#fff"/><rect x="3" y="9" width="1" height="1" fill="#fff"/></svg></span><span class="bf-layer bf-wr"><svg viewBox="0 0 17 14"><rect x="9" y="1" width="3" height="1" fill="#ef8f2e"/><rect x="9" y="2" width="5" height="1" fill="#ef8f2e"/><rect x="9" y="3" width="6" height="1" fill="#ef8f2e"/><rect x="9" y="4" width="7" height="1" fill="#ef8f2e"/><rect x="9" y="5" width="7" height="1" fill="#ef8f2e"/><rect x="9" y="6" width="6" height="1" fill="#ef8f2e"/><rect x="10" y="7" width="4" height="1" fill="#ef8f2e"/><rect x="9" y="8" width="5" height="1" fill="#ef8f2e"/><rect x="10" y="9" width="5" height="1" fill="#ef8f2e"/><rect x="10" y="10" width="4" height="1" fill="#ef8f2e"/><rect x="10" y="11" width="3" height="1" fill="#ef8f2e"/><rect x="15" y="4" width="1" height="1" fill="#d2701d"/><rect x="15" y="5" width="1" height="1" fill="#d2701d"/><rect x="14" y="3" width="1" height="1" fill="#d2701d"/><rect x="14" y="6" width="1" height="1" fill="#d2701d"/><rect x="14" y="9" width="1" height="1" fill="#d2701d"/><rect x="13" y="8" width="1" height="1" fill="#d2701d"/><rect x="13" y="10" width="1" height="1" fill="#d2701d"/><rect x="10" y="3" width="1" height="1" fill="#9c4f15"/><rect x="10" y="9" width="1" height="1" fill="#9c4f15"/><rect x="11" y="6" width="1" height="1" fill="#9c4f15"/><rect x="13" y="4" width="1" height="1" fill="#fff"/><rect x="13" y="9" width="1" height="1" fill="#fff"/></svg></span><span class="bf-layer bf-body"><svg viewBox="0 0 17 14"><rect x="8" y="2" width="1" height="10" fill="#2e2418"/><rect x="8" y="1" width="1" height="1" fill="#2e2418"/><rect x="7" y="0" width="1" height="1" fill="#2e2418"/><rect x="9" y="0" width="1" height="1" fill="#2e2418"/><rect x="6" y="0" width="1" height="1" fill="#9c4f15"/><rect x="10" y="0" width="1" height="1" fill="#9c4f15"/></svg></span></span></span>
-    </div><script src="../assets/js/site.js?v=20261115-75"></script>
+    </div><script src="../assets/js/site.js?v=20261206-01" fetchpriority="high"></script>
 </body>
 </html>

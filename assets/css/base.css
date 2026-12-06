@@ -102,12 +102,19 @@ img { display: block; max-width: 100%; height: auto; }
 /* 宽屏节奏：段落贴紧、区块之间拉开 */
 .homepage > .article > section { margin-top: 76px; }
 
-/* 入场：逐块上浮 */
+/* 入场：逐块上浮。淡入只给纯文字块——带图的区块若也从 opacity:0 起步，已经下载好的图
+   会被一起扣住（线上实测：头像 1250ms 就下载完，1454ms 才露出来），所以除简介段落外
+   一律只做位移、不藏内容。聊天区里的气泡另有逐条淡入（见 home.css 的 .chat.has-anim）。 */
 @keyframes staggerIn {
   from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.homepage > .article > * { animation: staggerIn 0.42s var(--ease-out) both; }
+@keyframes staggerSlide {
+  from { transform: translateY(8px); }
+  to   { transform: translateY(0); }
+}
+.homepage > .article > * { animation: staggerSlide 0.42s var(--ease-out) both; }
+.homepage > .article > p { animation-name: staggerIn; }
 .homepage > .article > :nth-child(1) { animation-delay: 0s; }
 .homepage > .article > :nth-child(2) { animation-delay: 0.05s; }
 .homepage > .article > :nth-child(3) { animation-delay: 0.1s; }
@@ -194,3 +201,12 @@ html, body { overflow-x: clip; }
   vertical-align: baseline;
   line-height: inherit;
 }
+/* 要滚动的数字在 site.js 就位前先藏着（html.cu-wait 由各页 <head> 的内联脚本加上）：
+   脚本晚于首次绘制到达时，访客会先看到终值，再眼看它跳回 0 往上滚。
+   用 visibility 而不是 display——位置照常留着，放开时不跳版。
+   这串选择器与 site.js 里数字滚动的 BOXES 是同一组，改一处要同步另一处。 */
+html.cu-wait .stat-num,
+html.cu-wait .work-kpi b,
+html.cu-wait .dash-kpi b,
+html.cu-wait .project-year > span:first-child:not(.project-metric),
+html.cu-wait .project-metric__num { visibility: hidden; }
