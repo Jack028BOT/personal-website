@@ -38,10 +38,13 @@
   object-position: center;
   display: block;
 }
-.profile-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.profile-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; align-self: stretch; }
 /* 这里要比 .article p 的 1.85 行高更紧，四行信息才能收在头像高度以内 */
 .profile-info .profile-role,
 .profile-info .profile-meta { line-height: 1.35; }
+/* 姓名保持原来的居中位置，下面三行贴着头像底边，行距维持 3px */
+.profile-info h1 { margin-top: auto; }
+.profile-info .profile-role { margin-top: auto; }
 .profile-info h1 {
   font-family: var(--font-display);
   font-weight: 700;
