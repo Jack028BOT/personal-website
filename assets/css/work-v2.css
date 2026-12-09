@@ -1060,3 +1060,27 @@
   .work-qa__a { font-size: 14px; line-height: 1.75; }
   .work-kpi b { font-size: 21px; }
 }
+
+/* --- 账号详情页（pre-account）：四格卡只留标签 + 结论 + 数据，洞察三条一行 --- */
+.chart-title--lg { font-size: 19px; }
+.phase-grid--data .phase__n { margin-bottom: 6px; color: var(--body-color); }
+.phase-grid--data .phase__v { font-size: 26px; color: var(--accent); }
+.phase-grid--data .phase__v i { font-size: 12px; color: var(--body-color); }
+.insight-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.insight-grid--3 .insight,
+.insight-grid--3 .insight:nth-child(even) {
+  padding: 20px 22px;
+  border-left: 1px solid var(--border);
+}
+.insight-grid--3 .insight:first-child { padding-left: 0; border-left: 0; }
+.insight-grid--3 .insight:last-child { padding-right: 0; }
+
+@media (max-width: 640px) {
+  .phase-grid--data .phase__v { font-size: 22px; }
+  .insight-grid--3 { grid-template-columns: minmax(0, 1fr); }
+  .insight-grid--3 .insight,
+  .insight-grid--3 .insight:nth-child(even) {
+    padding: 17px 0;
+    border-left: 0;
+  }
+}
