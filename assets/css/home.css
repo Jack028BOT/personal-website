@@ -39,12 +39,11 @@
   display: block;
 }
 .profile-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; align-self: stretch; }
-/* 这里要比 .article p 的 1.85 行高更紧，四行信息才能收在头像高度以内 */
-.profile-info .profile-role,
+/* 这里要比 .article p 的 1.85 行高更紧，信息行才能收在头像高度以内 */
 .profile-info .profile-meta { line-height: 1.35; }
-/* 姓名保持原来的居中位置，下面三行贴着头像底边，行距维持 3px */
+/* 姓名保持原来的居中位置，下面两行贴着头像底边，行距维持 3px */
 .profile-info h1 { margin-top: auto; }
-.profile-info .profile-role { margin-top: auto; }
+.profile-info .profile-meta:first-of-type { margin-top: auto; }
 .profile-info h1 {
   font-family: var(--font-display);
   font-weight: 700;
@@ -53,7 +52,6 @@
   color: var(--grey1);
   line-height: 1.15;
 }
-.profile-role { color: var(--grey3); font-size: 15px; line-height: 1.35; }
 
 /* 正文：中文正文按 --lh-body（1.85）走，行宽收在 --measure（≈40 字）内。
    段间距由 .homepage > .article 的 gap 控制，这里不再叠 margin。 */

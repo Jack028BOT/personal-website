@@ -269,7 +269,7 @@ html[data-theme="dark"] .theme-toggle .icon-moon { opacity: 1; transform: none; 
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.5));
 }
 [data-theme="dark"] .mode-btn:not(.is-active) { color: var(--grey2); }
-[data-theme="dark"] .homepage .article p:not(.profile-role) { color: #b7b7bf; }
+[data-theme="dark"] .homepage .article p { color: #b7b7bf; }
 
 /* =====================================================================
    动效尊重系统设置
@@ -297,7 +297,6 @@ html[data-theme="dark"] .theme-toggle .icon-moon { opacity: 1; transform: none; 
   .article p, .article li { font-size: 14px; max-width: none; }
   .profile-avatar { width: 106px; height: 148px; font-size: 28px; }
   .profile-info h1 { font-size: 24px; }
-  .profile-role { font-size: 15px; }
   .project-list { display: flex; flex-direction: column; row-gap: 16px; margin-top: 16px; }
   /* Selected work 图文行：窄屏改为上图下文堆叠（不再左右交替） */
   .work-list { gap: 28px; }
